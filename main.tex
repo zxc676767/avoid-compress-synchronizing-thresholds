@@ -396,7 +396,7 @@ Let $\cA = (Q, \Sigma, \delta)$ be an $n$-state automaton \textup{(}$n \ge 4$\te
 Let $w_0 \in \Sigma^*$ avoid $q_0 \in A$ from $Q$, so $q_0 \notin \delta(Q, w_0)$. Because $S \subseteq Q$ is incompressible, every word $w \in \Sigma^*$ satisfies $n - 2 = |\delta(S, w)| \le |\delta(Q, w)| \le n$. We consider two cases:
 \begin{itemize}[leftmargin=2em]
   \item \emph{Case 1: There exists $w_1 \in \Sigma^*$ with $|\delta(Q, w_1)| = n - 2$.} Let $f \colon Q \to Q$ be $f(q) := \delta(q, w_1)$, so $|f(Q)| = n - 2$. By Lemma~\ref{lem:four-transversals}, the family $\mathcal{F}_4 := \{T \subseteq Q : |T| = n - 2,\ |f(T)| = n - 2\}$ satisfies $|\mathcal{F}_4| \le 4$. For every word $u \in \Sigma^*$, incompressibility of $S$ gives $|\delta(S, u)| = n - 2$ and $|f(\delta(S, u))| = |\delta(S, u w_1)| = n - 2$, so $\delta(S, u) \in \mathcal{F}_4$. Choose a shortest word $w' \in \Sigma^*$ satisfying $\delta(S, w') = \delta(S, w_0)$. Along prefixes $u$ of $w'$, the $|w'| + 1$ subsets $\delta(S, u) \in \mathcal{F}_4$ must be pairwise distinct (otherwise excising a prefix loop yields a shorter word with the same image $\delta(S, w_0)$), so $|w'| \le |\mathcal{F}_4| - 1 \le 3$. Since $q_0 \notin \delta(Q, w_0) \supseteq \delta(S, w_0) = \delta(S, w')$, we have $A \nsubseteq \delta(S, w')$.
-  \item \emph{Case 2: $|\delta(Q, w)| \in \{n - 1, n\}$ for every $w \in \Sigma^*$.} Pick a non-bijective letter $c^* \in \Sigma$ and a colliding pair $\{u^*, v^*\}$ for $q \mapsto \delta(q, c^*)$ via Lemma~\ref{lem:colliding-pair}. For every $u \in \Sigma^*$, either $|\delta(Q, u)| = n$ (so $\delta(Q, u) = Q$), or $\delta(Q, u) = Q \setminus \{x\}$, in which case $|\delta(Q \setminus \{x\}, c^*)| = |\delta(Q, u c^*)| = n - 1$ forces $x \in \{u^*, v^*\}$ by Lemma~\ref{lem:colliding-pair}. Thus $\delta(Q, u) \in \mathcal{F}_3 := \{Q, Q \setminus \{u^*\}, Q \setminus \{v^*\}\}$ for all $u \in \Sigma^*$. Loop-pruning $w_0$ within $\mathcal{F}_3$ ($|\mathcal{F}_3| \le 3$) produces a word $w'$ of length $|w'| \le |\mathcal{F}_3| - 1 \le 2 \le 3$ with $\delta(Q, w') = \delta(Q, w_0) \not\ni q_0$, whence $q_0 \notin \delta(S, w')$ and $A \nsubseteq \delta(S, w')$. \qedhere
+  \item \emph{Case 2: $|\delta(Q, w)| \in \{n - 1, n\}$ for every $w \in \Sigma^*$.} Since $q_0 \notin \delta(Q, w_0)$ implies $|\delta(Q, w_0)| < n$, not every letter acts bijectively on $Q$; pick a non-bijective letter $c^* \in \Sigma$ and a colliding pair $\{u^*, v^*\}$ for $q \mapsto \delta(q, c^*)$ via Lemma~\ref{lem:colliding-pair}. For every $u \in \Sigma^*$, either $|\delta(Q, u)| = n$ (so $\delta(Q, u) = Q$), or $\delta(Q, u) = Q \setminus \{x\}$ ($|\delta(Q, u)| = n - 1$); in the latter case, $|\delta(Q, u c^*)| \le |\delta(Q, u)| = n - 1$ combined with $|\delta(Q, u c^*)| \in \{n - 1, n\}$ yields $|\delta(Q \setminus \{x\}, c^*)| = |\delta(Q, u c^*)| = n - 1$, forcing $x \in \{u^*, v^*\}$ by Lemma~\ref{lem:colliding-pair}. Thus $\delta(Q, u) \in \mathcal{F}_3 := \{Q, Q \setminus \{u^*\}, Q \setminus \{v^*\}\}$ for all $u \in \Sigma^*$. Loop-pruning $w_0$ within $\mathcal{F}_3$ ($|\mathcal{F}_3| \le 3$) produces a word $w'$ of length $|w'| \le |\mathcal{F}_3| - 1 \le 2 \le 3$ with $\delta(Q, w') = \delta(Q, w_0) \not\ni q_0$, whence $q_0 \notin \delta(S, w')$ and $A \nsubseteq \delta(S, w')$. \qedhere
 \end{itemize}
 \end{proof}
 
@@ -699,32 +699,49 @@ $9$ & $(1:8)$ & $(1:8),(2:7)$ & $(1:8),(2:7),(3:6)$ & $(1:8),(2:7),$ & $(1:8),(2
 
 \section{Formal Verification in Lean 4 and Open Directions}\label{sec:formal}
 
-The complete proof development is organized as a modular \textsf{Lean~4} (\texttt{v4.37.1}) package \texttt{AvoidCompress} importing \textsf{Mathlib4} (\texttt{v4.37.1}); Table~\ref{tab:lean-map} records the correspondence between mathematical results and machine-checked declarations. All $25$ principal theorems in \texttt{AvoidCompress/AxiomAudit.lean} are verified via \texttt{\#guard\_msgs in \#print axioms} to depend solely on Lean's foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), without \texttt{native\_decide} or custom axioms. In addition, the standalone \textsf{Rust} script \texttt{scripts/verify\_avoid\_compress.rs} exhaustively audits all $65{,}536$ binary $4$-state automata (including non-synchronizing ones) across coranks $0, 1, 2$, checks $108{,}885$ non-synchronizing corank-$2$ pairs at $n \in \{8, 9\}$, tests $860$ parametric instances of $\cC_n$, $\cE_{n, a}$, $\cF_{n, s, a}$, and $\cA^{(m)}_n$ ($m \in \{6, 7, 8, 9, 10\}$) up to $n = 18$, and verifies all $120$ triples in Table~\ref{tab:small-n}.
+The complete proof development is organized as a modular \textsf{Lean~4} (\texttt{v4.37.1}) package \texttt{AvoidCompress} importing \textsf{Mathlib4} (\texttt{v4.37.1}), comprising $5{,}906$ lines of code and $256$ machine-checked theorems across $11$ source files (\texttt{AvoidCompress.lean}: $12$ lines, plus $10$ modules under \texttt{AvoidCompress/}: \texttt{Basic.lean}: $231$, \texttt{SubspaceBound.lean}: $408$, \texttt{FranklBound.lean}: $407$, \texttt{HighCorank.lean}: $565$, \texttt{ExtremalFamilies.lean}: $841$, \texttt{FunnelFamily.lean}: $658$, \texttt{CorankTwoAndClassification.lean}: $1{,}086$, \texttt{CorankThree.lean}: $752$, \texttt{ExtremalFunctions.lean}: $629$, and \texttt{AxiomAudit.lean}: $317$). In particular, \texttt{ExtremalFunctions.lean} defines the exact $\N$-valued threshold functions $\tau_{\cA}(S, A)$ (\texttt{Semiautomaton.tau}) and $\rt(\cA)$ (\texttt{Semiautomaton.resetThreshold}) via \texttt{Nat.find}, defines $\fsc, \fsync, \fgen \colon \N \to \N \to \N \to \N$ via \texttt{sSup} on \texttt{Set~$\N$}, proves universe-polymorphic universality over arbitrary finite state types and arbitrary (possibly infinite) alphabets by quotienting letters onto realized transition maps in $\mathrm{Fin}\,n \to \mathrm{Fin}\,n$ (\texttt{tau\_le\_fGen}, \texttt{tau\_le\_fSync}, \texttt{tau\_le\_fSc2}), and establishes Theorems~\ref{thm:upper}--\ref{thm:n-le-9} and Corollary~\ref{cor:pin-frankl} as literal integer-function equalities and inequalities.
+
+Table~\ref{tab:lean-map} records the correspondence between every numbered result in this paper and its machine-checked declarations. All $62$ audited declarations in \texttt{AvoidCompress/AxiomAudit.lean} are verified via \texttt{\#guard\_msgs in \#print axioms} to depend solely on Lean's standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}s, zero custom axioms, and zero \texttt{native\_decide}. In addition, the standalone $748$-line \textsf{Rust} verification suite \texttt{scripts/verify\_avoid\_compress.rs} exhaustively audits all $65{,}536$ binary $4$-state automata (including non-synchronizing ones) across coranks $0, 1, 2$, checks $108{,}885$ non-synchronizing corank-$2$ pairs at $n \in \{8, 9\}$, tests $860$ parametric instances of $\cC_n$, $\cE_{n, a}$, $\cF_{n, s, a}$, and $\cA^{(m)}_n$ ($m \in \{6, 7, 8, 9, 10\}$) up to $n = 18$, and verifies all $120$ triples in Table~\ref{tab:small-n}.
 
 \begin{table}[htb]
 \centering
-\caption{Correspondence between manuscript results and \textsf{Lean~4} declarations.}\label{tab:lean-map}
-\small
+\caption{Correspondence between numbered manuscript results and audited \textsf{Lean~4} declarations.}\label{tab:lean-map}
+\footnotesize
 \begin{tabular}{@{}lll@{}}
 \toprule
-Result & Module & \textsf{Lean~4} Declaration \\
+Result & Module & \textsf{Lean~4} Declaration(s) \\
 \midrule
 Lemma~\ref{lem:pair-sync} & \texttt{Basic.lean} & \texttt{isSynchronizing\_iff\_pairsSynchronizable} \\
-Theorem~\ref{thm:upper}(i) & \texttt{SubspaceBound.lean} & \texttt{subspace\_avoid\_or\_compress\_bound} \\
-Theorem~\ref{thm:upper}(i) (sync) & \texttt{SubspaceBound.lean} & \texttt{sync\_avoid\_or\_compress\_subspace\_bound} \\
+Prop.~\ref{prop:sc-sync-avoidable}(i)--(ii) & \texttt{Basic.lean} & \texttt{IsSynchronizing.isCompressible}, \\
+                                            &                     & \texttt{isAvoidable\_of\_sc\_sync} \\
+Lemma~\ref{lem:push-props}(i)--(iii) & \texttt{SubspaceBound.lean} & \texttt{sum\_pushWord}, \texttt{pushWord\_eq\_zero\_of\_notMem\_evalSet}, \\
+                                     &                             & \texttt{pushLetter\_indVec\_of\_no\_compress} \\
+Theorem~\ref{thm:upper}(i) & \texttt{SubspaceBound.lean} & \texttt{subspace\_avoid\_or\_compress\_bound}, \\
+                           &                             & \texttt{sync\_avoid\_or\_compress\_subspace\_bound} \\
 Theorem~\ref{thm:frankl} & \texttt{FranklBound.lean} & \texttt{frankl\_skew\_set\_pairs} \\
-Theorem~\ref{thm:upper}(ii)--(iii) & \texttt{FranklBound.lean} & \texttt{sync\_avoid\_or\_compress\_combined\_bound} \\
-Corollary~\ref{cor:pin-frankl} & \texttt{FranklBound.lean} & \texttt{pin\_frankl\_reset\_bound} \\
-Proposition~\ref{prop:incomp-corank2} & \texttt{HighCorank.lean} & \texttt{incompressible\_corank\_two\_avoid\_le\_three} \\
-Corollary~\ref{cor:corank2-gen-upper} & \texttt{HighCorank.lean} & \texttt{corank\_two\_general\_upper} \\
-Theorem~\ref{thm:corank01} & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem2\_corank\_zero\_universal\_exact}, \\
-                           &                                          & \texttt{theorem2\_corank\_one\_universal\_exact} \\
-Theorem~\ref{thm:corank2} & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem3\_corank\_two\_universal\_exact} \\
-Theorem~\ref{thm:sharp-families}(i)--(iii) & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem4\_gap\_one\_exact}, \texttt{two\_exact}, \texttt{three\_exact} \\
+Theorem~\ref{thm:upper}(ii)--(iii) & \texttt{FranklBound.lean} & \texttt{subset\_compress\_frankl\_bound}, \\
+                                   &                           & \texttt{sync\_avoid\_or\_compress\_combined\_bound} \\
+Theorem~\ref{thm:upper} ($\fgen,\fsync$) & \texttt{ExtremalFunctions.lean} & \texttt{fGen\_le\_sub}, \texttt{fSync\_le\_min\_frankl}, \texttt{fSc2\_le\_fSync} \\
+Corollary~\ref{cor:pin-frankl} ($\rt$) & \texttt{FranklBound.lean}, & \texttt{pin\_frankl\_reset\_bound}, \\
+                                       & \texttt{ExtremalFunctions.lean} & \texttt{resetThreshold\_le\_pin\_frankl} \\
+Lemmas~\ref{lem:colliding-pair},~\ref{lem:four-transversals} & \texttt{HighCorank.lean} & \texttt{colliding\_pair\_of\_card\_image\_pred}, \\
+                                                             &                          & \texttt{exists\_four\_transversals\_of\_card\_image\_sub\_two} \\
+Prop.~\ref{prop:incomp-corank2}, Cor.~\ref{cor:corank2-gen-upper} & \texttt{HighCorank.lean} & \texttt{incompressible\_corank\_two\_avoid\_le\_three}, \\
+                                                                  &                          & \texttt{corank\_two\_general\_upper} \\
+Proposition~\ref{prop:cycle-latch} & \texttt{ExtremalFamilies.lean} & \texttt{cycleLatchAut\_stronglyConnected}, \\
+                                   &                                & \texttt{cycleLatchAut\_synchronizing}, \texttt{cycleLatchAut\_lower} \\
+Proposition~\ref{prop:funnel}(i)--(iii) & \texttt{FunnelFamily.lean} & \texttt{funnelAut\_stronglyConnected}, \texttt{funnelAut\_synchronizing}, \\
+                                        &                            & \texttt{funnelAut\_gap\_two\_lower}, \texttt{funnelAut\_gap\_three\_lower} \\
+Lemma~\ref{lem:splicing}(i)--(iii) & \texttt{CorankTwoAndClassification.lean} & \texttt{splicedFromNat\_stronglyConnected}, \\
+                                   &                                          & \texttt{splicedFromNat\_eval\_of\_safeBaseRun}, \\
+                                   &                                          & \texttt{splicedFromNat\_avoid\_compress\_lower} \\
 Lemma~\ref{lem:cycle-exit-sync} & \texttt{CorankThree.lean} & \texttt{splicedFromNat\_synchronizing\_of\_out\_exit} \\
-Theorem~\ref{thm:corank3}(i)--(ii) & \texttt{CorankThree.lean} & \texttt{theorem\_corank\_three\_exact\_le\_nine}, \\
-                                   &                           & \texttt{theorem\_corank\_three\_bounds\_ge\_ten} \\
-Theorem~\ref{thm:n-le-9} & \texttt{CorankThree.lean} & \texttt{theorem5\_complete\_classification\_le\_nine} \\
+Theorem~\ref{thm:corank01}(i)--(ii) & \texttt{ExtremalFunctions.lean} & \texttt{corank\_zero\_f\_eq}, \texttt{corank\_one\_f\_eq} \\
+Theorem~\ref{thm:corank2} & \texttt{ExtremalFunctions.lean} & \texttt{corank\_two\_f\_eq}, \texttt{fGen\_corank\_two\_le} \\
+Theorem~\ref{thm:sharp-families}(i)--(iii) & \texttt{ExtremalFunctions.lean} & \texttt{gap\_one\_f\_eq}, \texttt{gap\_two\_f\_eq}, \texttt{gap\_three\_f\_eq} \\
+Theorem~\ref{thm:corank3}(i)--(ii) & \texttt{ExtremalFunctions.lean} & \texttt{corank\_three\_f\_eq\_le\_nine}, \\
+                                   &                                 & \texttt{corank\_three\_f\_sandwich\_ge\_ten} \\
+Theorem~\ref{thm:n-le-9} & \texttt{ExtremalFunctions.lean} & \texttt{complete\_classification\_f\_eq\_le\_nine} \\
 \bottomrule
 \end{tabular}
 \end{table}

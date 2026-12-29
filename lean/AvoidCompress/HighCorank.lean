@@ -74,8 +74,9 @@ theorem corank_zero_sync_upper (M : Semiautomaton Q Sigma)
   rw [h1] at hlen
   exact ⟨w, hlen, Or.inr hcomp⟩
 
-/-- Unique colliding pair lemma for maps reducing `Finset.univ` by 1. -/
-private theorem colliding_pair_of_card_image_pred {f : Q → Q}
+/-- **Lemma 4.1 (Unique Colliding-Pair Lemma)**: For any non-surjective map `f : Q → Q`, there
+exist `u ≠ v` with `f u = f v` such that `|f(Q \ {x})| = |Q| - 1` forces `x ∈ {u, v}`. -/
+theorem colliding_pair_of_card_image_pred {f : Q → Q}
     (hf : (Finset.univ.image f).card < Fintype.card Q) :
     ∃ u v : Q, u ≠ v ∧ f u = f v ∧
       ∀ x : Q, ((Finset.univ.erase x).image f).card = Fintype.card Q - 1 →
@@ -374,9 +375,10 @@ private theorem eq_pairErase_of_card_sub_two {T : Finset Q}
   simp only [pairErase, Finset.mem_erase, Finset.mem_univ, and_true]
   tauto
 
-/-- **Four-Transversal Lemma**: If `f : Q → Q` has image cardinality `|Q| - 2`, then at most `4`
-corank-2 subsets `T ⊆ Q` (`|T| = |Q| - 2`) map injectively onto an `(n - 2)`-element image. -/
-private theorem exists_four_transversals_of_card_image_sub_two {f : Q → Q}
+/-- **Lemma 4.2 (Four-Transversal Lemma)**: If `f : Q → Q` has image cardinality `|Q| - 2`, then at
+most `4` corank-2 subsets `T ⊆ Q` (`|T| = |Q| - 2`) map injectively onto an `(n - 2)`-element
+image. -/
+theorem exists_four_transversals_of_card_image_sub_two {f : Q → Q}
     (hn : 2 ≤ Fintype.card Q)
     (hf : (Finset.univ.image f).card = Fintype.card Q - 2) :
     ∃ F : Finset (Finset Q), F.card ≤ 4 ∧
