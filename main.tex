@@ -1,0 +1,700 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{automata,positioning,arrows.meta}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
+
+\setlength{\textwidth}{6.2in}
+\setlength{\oddsidemargin}{0.15in}
+\setlength{\evensidemargin}{0.15in}
+\setlength{\topmargin}{-0.1in}
+\setlength{\textheight}{8.7in}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\newtheorem{problem}[theorem]{Open Problem}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\cA}{\mathcal{A}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\fgen}{f_{\mathrm{gen}}}
+\newcommand{\fsync}{f_{\mathrm{sync}}}
+\newcommand{\fsc}{f_{\mathrm{sc},2}}
+\DeclareMathOperator{\spn}{span}
+\DeclareMathOperator{\im}{im}
+\DeclareMathOperator{\rt}{rt}
+
+\title[Tight Avoid-or-Compress Thresholds in Finite and Synchronizing Automata]{Tight Avoid-or-Compress Thresholds in Finite and Synchronizing Automata}
+
+\author{Formalized Automata Research}
+\date{December 2026}
+
+\subjclass[2020]{Primary 68Q45; Secondary 20M35, 05D05, 68Q70}
+\keywords{Synchronizing automata, \v{C}ern\'y conjecture, avoiding words, compressing words, avoid-or-compress threshold, Frankl skew set-pair theorem, Lean 4 formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Let $\cA = (Q, \Sigma, \delta)$ be an $n$-state deterministic finite complete semiautomaton, and let $\varnothing \neq A \subsetneq S \subseteq Q$. A word $w \in \Sigma^*$ \emph{avoids $A$ or compresses $S$} if either $A \nsubseteq \delta(S, w)$ or $|\delta(S, w)| < |S|$. By a linear-algebraic lemma of Szyku{\l}a (2018), whenever at least one state of $A$ is avoidable from $Q$, there exists an avoid-or-compress word of length at most $n - |A|$; iteratively applying this bound yields the best known quadratic upper bounds on state-avoiding thresholds and underpins recent improvements to the cubic reset-threshold coefficient. In his 2026 survey on open problems in synchronizing automata (\emph{EPTCS}~451, Open Problem~4), Szyku{\l}a observed that sharpness of $n - |A|$ in strongly connected synchronizing automata was known only for the single case $(|S|, |A|) = (2, 1)$, whereas subsets of bounded corank $|S| = n - \mathcal{O}(1)$ compress strictly faster, and asked for the tight avoid-or-compress upper bounds as a function of $(|S|, |A|)$.
+
+We resolve this problem across all bounded-corank and bounded-gap regimes and establish a complete classification for $n \le 7$. First, we combine row-pushforward subspace stabilization with an elementary bivariate-polynomial proof of Frankl's skew set-pair theorem to establish the universal synchronizing bound $\fsync(n, s, a) \le \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$, recovering the Pin--Frankl reset bound $\binom{n + 1}{3} = (n^3 - n)/6$ as a corollary. Second, at corank~$0$ ($s = n$) and corank~$1$ ($s = n - 1$), we determine the exact thresholds across \emph{all} three automaton classes simultaneously---even without synchronizability or strong connectivity---proving $\fsc(n, n, a) = \fsync(n, n, a) = \fgen(n, n, a) = 1$ and $\fsc(n, n - 1, a) = \fsync(n, n - 1, a) = \fgen(n, n - 1, a) = \min(n - a, 3)$. Third, via a general cycle-splicing theorem at fixed points of a secondary letter, we determine the exact corank-$2$ threshold $\fsc(n, n - 2, a) = \fsync(n, n - 2, a) = \min(n - a, 6)$ for all $n \ge 4$ and $1 \le a \le n - 3$. Fourth, we construct two closed-form binary strongly connected synchronizing extremal families---the \emph{cycle-latch automata} $\cE_{n, a}$ and the \emph{funnel automata} $\cF_{n, s, a}$---proving that the full subspace bound $n - a$ is attained for $(s, a) = (a + 1, a)$ across all $n \ge 3$, for $(s, a) = (a + 2, a)$ across all $n \ge 4$, and for $(s, a) = (a + 3, a)$ across all $n \ge a + 5$. Synthesizing these results yields $\fsc(n, s, a) = \fsync(n, s, a) = \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ for all $56$ parameter triples with $2 \le n \le 7$. Every theorem and extremal construction in this paper has been machine-checked with zero \texttt{sorry}s and zero custom axioms in \textsf{Lean~4} + \textsf{Mathlib4}.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+A deterministic finite complete semiautomaton (hereafter simply an \emph{automaton}) is a triple $\cA = (Q, \Sigma, \delta)$, where $Q$ is a finite nonempty set of states, $\Sigma$ is a finite input alphabet, and $\delta \colon Q \times \Sigma \to Q$ is the transition function. Extending $\delta$ naturally to words $w \in \Sigma^*$ and state subsets $S \subseteq Q$ via $\delta(S, w) = \{\delta(q, w) : q \in S\}$, one calls $\cA$ \emph{synchronizing} if there exists a \emph{reset word} $w \in \Sigma^*$ such that $|\delta(Q, w)| = 1$. The minimum length $\rt(\cA)$ of a reset word is the \emph{reset threshold} of $\cA$. \v{C}ern\'y's famous 1964 conjecture~\cite{Cerny1964} asserts that $\rt(\cA) \le (n - 1)^2$ for every synchronizing $n$-state automaton, matching the binary family $\cC_n$ discovered by \v{C}ern\'y~\cite{Cerny1964}; see Volkov~\cite{Volkov2008,Volkov2025} and Kari--Volkov~\cite{KariVolkov2021} for comprehensive surveys.
+
+For more than three decades, the best upper bound on $\rt(\cA)$ was the Pin--Frankl cubic bound
+\begin{equation}\label{eq:pin-frankl}
+  \rt(\cA) \le \frac{n^3 - n}{6},
+\end{equation}
+obtained by Pin~\cite{Pin1983} and proved via an extremal set-pair theorem of Frankl~\cite{Frankl1982} showing that every subset $S \subseteq Q$ of cardinality $|S| = s \ge 2$ in a synchronizing $n$-state automaton admits a \emph{compressing word} $w$ ($|\delta(S, w)| < |S|$) of length at most $\binom{n - s + 2}{2}$. Pin~\cite{Pin1978} had originally conjectured that $\binom{n - s + 2}{2}$ could be sharpened to $(n - s)^2$, a conjecture famously refuted at $n = 6, s = 4$ by Kari~\cite{Kari2001}.
+
+Modern breakthroughs breaking the $1/6$ leading cubic coefficient in~\eqref{eq:pin-frankl}---initiated by Szyku{\l}a~\cite{Szykula2018} and sharpened by Shitov~\cite{Shitov2019}---hinge on combining subset compression with \emph{state avoidance}. A word $w \in \Sigma^*$ \emph{avoids} a state $q \in Q$ from $S \subseteq Q$ if $q \notin \delta(S, w)$ (when $S = Q$, one simply says that $w$ avoids $q$, and calls $q$ \emph{avoidable}). While the worst-case length of a word avoiding a single state from $Q$ in a synchronizing $n$-state automaton is conjectured to be $2n - 2$~\cite{KKS2016,FSV2021}, the best unconditional upper bound is quadratic, $(n - 2)(n - 1) + 2$, deduced by iterating the following linear-algebraic dichotomy lemma of Szyku{\l}a.
+
+\begin{lemma}[{Szyku{\l}a~\cite[Lemma~1]{Szykula2018}; see also~\cite[Lemma~3]{Szykula2026}}]\label{lem:szykula}
+Let $\cA = (Q, \Sigma, \delta)$ be an $n$-state automaton, let $S \subseteq Q$ be nonempty, and let $A \subsetneq S$ be nonempty. If at least one state in $A$ is avoidable from $Q$, then there exists a word $w \in \Sigma^*$ of length at most $n - |A|$ satisfying either
+\begin{enumerate}[label=\textup{(\arabic*)},nosep]
+  \item $A \nsubseteq \delta(S, w)$ \textup{(avoid)}, or
+  \item $|\delta(S, w)| < |S|$ \textup{(compress)}.
+\end{enumerate}
+\end{lemma}
+
+In his recent open-problems survey~\cite[Section~2.3, Figure~2]{Szykula2026}, Szyku{\l}a exhibited a $2$-letter strongly connected synchronizing $n$-state automaton attaining the bound $n - 1$ of Lemma~\ref{lem:szykula} when $|S| = 2$ and $|A| = 1$. He observed that adding isolated states trivially extends tightness of $n - |A|$ without preserving strong connectivity or synchronizability, whereas for large subsets $|S| = n - \mathcal{O}(1)$ the shortest compressing words already have constant length, so $n - |A|$ cannot remain tight for all $(|S|, |A|)$. He therefore posed the following problem.
+
+\begin{problem}[{Szyku{\l}a~\cite[Open Problem~4]{Szykula2026}}]\label{prob:szykula4}
+What are the tight upper bounds in Lemma~\ref{lem:szykula}, depending on $|S|$ and $|A|$, in particular for a synchronizing and strongly connected automaton?
+\end{problem}
+
+\subsection{Problem Formulation and Extremal Functions}
+To address Open Problem~\ref{prob:szykula4} systematically across all structural regimes, let $\cA = (Q, \Sigma, \delta)$ be an $n$-state automaton and $\varnothing \neq A \subsetneq S \subseteq Q$. Define the \emph{avoid-or-compress threshold} of the pair $(S, A)$ in $\cA$ by
+\begin{equation}\label{eq:tau-def}
+  \tau_{\cA}(S, A) := \min\bigl\{ |w| : w \in \Sigma^*,\ A \nsubseteq \delta(S, w)\ \text{or}\ |\delta(S, w)| < |S| \bigr\},
+\end{equation}
+whenever at least one such word exists. For integers $n \ge 2$ and $1 \le a < s \le n$, we study three nested extremal functions:
+\begin{itemize}[leftmargin=2em]
+  \item $\fgen(n, s, a)$: the maximum of $\tau_{\cA}(S, A)$ over all $n$-state automata $\cA$ (over arbitrary finite alphabets $\Sigma$) and all $A \subsetneq S \subseteq Q$ with $|S| = s$, $|A| = a$ such that at least one state of $A$ is avoidable from $Q$ (the exact domain of Lemma~\ref{lem:szykula});
+  \item $\fsync(n, s, a)$: the maximum of $\tau_{\cA}(S, A)$ over all \emph{synchronizing} $n$-state automata $\cA$ (over arbitrary finite alphabets $\Sigma$) and all $A \subsetneq S \subseteq Q$ with $|S| = s$, $|A| = a$;
+  \item $\fsc(n, s, a)$: the maximum of $\tau_{\cA}(S, A)$ over all \emph{strongly connected synchronizing binary} ($|\Sigma| = 2$) $n$-state automata $\cA$ and all $A \subsetneq S \subseteq Q$ with $|S| = s$, $|A| = a$.
+\end{itemize}
+Since every state in a strongly connected synchronizing automaton with $n \ge 2$ states is avoidable from $Q$ (Proposition~\ref{prop:sc-sync-avoidable}), every contributor to $\fsc(n, s, a)$ belongs to the domains of both $\fsync(n, s, a)$ and $\fgen(n, s, a)$. In particular,
+\[
+  \fsc(n, s, a) \le \fsync(n, s, a), \qquad \fsc(n, s, a) \le \fgen(n, s, a).
+\]
+(Note that a non-strongly-connected synchronizing automaton may possess a universal sink state $z$; when $A = \{z\}$, no state of $A$ is avoidable from $Q$, yet $S \supsetneq \{z\}$ is still compressible. In Theorem~\ref{thm:upper} we verify that $n - |A|$ remains valid across \emph{all} synchronizing automata, including those with a universal sink.)
+
+\subsection{Main Results}
+Our first theorem establishes dual linear-algebraic and extremal set-theoretic upper bounds governing $\fgen(n, s, a)$ and $\fsync(n, s, a)$.
+
+\begin{theorem}[Dual Universal Upper Bounds]\label{thm:upper}
+Let $n \ge 2$ and $1 \le a < s \le n$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \textup{(Subspace bound)} In every $n$-state automaton $\cA = (Q, \Sigma, \delta)$ and for every $A \subsetneq S \subseteq Q$ with $|S| = s$ and $|A| = a$, if either at least one state of $A$ is avoidable from $Q$ or $\cA$ is synchronizing, then $\tau_{\cA}(S, A) \le n - a$. Thus $\fgen(n, s, a) \le n - a$ and $\fsync(n, s, a) \le n - a$.
+  \item \textup{(Skew set-pair compression bound)} In every $n$-state automaton $\cA$, every compressible subset $S \subseteq Q$ of cardinality $s$ admits a compressing word of length at most $\binom{n - s + 2}{2}$.
+  \item \textup{(Combined synchronizing bound)} Consequently, for all $1 \le a < s \le n$,
+  \begin{equation}\label{eq:combined-upper}
+    \fsc(n, s, a) \le \fsync(n, s, a) \le \min\!\left(n - a,\ \binom{n - s + 2}{2}\right).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+Summing Theorem~\ref{thm:upper}(ii) over at most $n - 1$ compression steps from $Q$ down to a singleton immediately yields a self-contained, fully formalized proof of the classical Pin--Frankl theorem.
+
+\begin{corollary}[{Pin--Frankl Reset Bound~\cite{Frankl1982,Pin1983}}]\label{cor:pin-frankl}
+Every synchronizing $n$-state automaton $\cA$ \textup{(}$n \ge 1$\textup{)} admits a reset word of length at most $\binom{n + 1}{3} = (n^3 - n)/6$.
+\end{corollary}
+
+Our second theorem determines the exact avoid-or-compress thresholds at corank~$0$ ($s = n$) and corank~$1$ ($s = n - 1$). Remarkably, the synchronizing cap $\binom{n - s + 2}{2} \in \{1, 3\}$ holds \emph{even without synchronizability or strong connectivity}: Lemma~\ref{lem:szykula}'s bound $n - a$ fails to be tight in general non-synchronizing automata as soon as $s = n$ ($a \le n - 2$) or $s = n - 1$ ($a \le n - 4$).
+
+\begin{theorem}[Exact Thresholds at Corank $0$ and Corank $1$ Without Synchronizability]\label{thm:corank01}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \textup{(Corank $0$)} For all $n \ge 2$ and all $1 \le a \le n - 1$,
+  \[
+    \fsc(n, n, a) = \fsync(n, n, a) = \fgen(n, n, a) = 1.
+  \]
+  \item \textup{(Corank $1$)} For all $n \ge 3$ and all $1 \le a \le n - 2$,
+  \[
+    \fsc(n, n - 1, a) = \fsync(n, n - 1, a) = \fgen(n, n - 1, a) = \min(n - a,\ 3).
+  \]
+  Moreover, for every $n \ge 3$ and $1 \le a \le n - 2$, the upper bound $\min(n - a, 3)$ is attained on \v{C}ern\'y's binary strongly connected synchronizing automaton $\cC_n$.
+\end{enumerate}
+\end{theorem}
+
+Our third theorem resolves corank~$2$ ($s = n - 2$) completely across all $n \ge 4$ and all $1 \le a \le n - 3$. Here $\binom{n - s + 2}{2} = \binom{4}{2} = 6$, and we develop a general \emph{cycle-splicing} operation at fixed points of a secondary letter to lift finite base witnesses on $6$ and $7$ states to infinite binary strongly connected synchronizing families achieving thresholds $5$ and $6$ for arbitrarily large $n$ and $|A|$.
+
+\begin{theorem}[Exact Thresholds at Corank $2$]\label{thm:corank2}
+For every $n \ge 4$ and every $1 \le a \le n - 3$,
+\begin{equation}\label{eq:corank2}
+  \fsc(n, n - 2, a) = \fsync(n, n - 2, a) = \min(n - a,\ 6).
+\end{equation}
+\end{theorem}
+
+Note that at $n = 6, s = 4, a = 1$, Theorem~\ref{thm:corank2} gives $\fsc(6, 4, 1) = 5 > (6 - 4)^2 = 4$, showing that Kari's counterexample phenomenon~\cite{Kari2001} to Pin's $(n - s)^2$ compression conjecture persists even under the stronger avoid-or-compress objective, and reaches the full Frankl ceiling $6$ on binary strongly connected synchronizing automata for all $n \ge 7$ and $1 \le a \le n - 6$.
+
+Our fourth theorem directly answers the tightness question motivating Open Problem~\ref{prob:szykula4} by expanding Szyku{\l}a's sole known tight parameter point $(s, a) = (2, 1)$ to three infinite two-parameter families of binary strongly connected synchronizing automata with arbitrarily large subset and target sizes.
+
+\begin{theorem}[Sharpness of $n - |A|$ in Binary Strongly Connected Synchronizing Automata]\label{thm:sharp-families}
+\leavevmode
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item \textup{(Gap $s - a = 1$)} For every $n \ge 3$ and every $1 \le a \le n - 2$,
+  \[
+    \fsc(n, a + 1, a) = \fsync(n, a + 1, a) = \fgen(n, a + 1, a) = n - a.
+  \]
+  \item \textup{(Gap $s - a = 2$)} For every $n \ge 4$ and every $1 \le a \le n - 3$,
+  \[
+    \fsc(n, a + 2, a) = \fsync(n, a + 2, a) = \fgen(n, a + 2, a) = n - a.
+  \]
+  \item \textup{(Gap $s - a = 3$)} For every $n \ge 6$ and every $1 \le a \le n - 5$,
+  \[
+    \fsc(n, a + 3, a) = \fsync(n, a + 3, a) = \fgen(n, a + 3, a) = n - a,
+  \]
+  whereas on the boundary $n = a + 4$ \textup{(}where $s = a + 3 = n - 1$\textup{)}, Theorem~\ref{thm:corank01}\textup{(ii)} gives $\fsc(a + 4, a + 3, a) = \fgen(a + 4, a + 3, a) = 3 < 4 = n - a$.
+\end{enumerate}
+\end{theorem}
+
+Finally, combining Theorems~\ref{thm:upper}--\ref{thm:sharp-families} yields a complete closed-form determination of $\fsc(n, s, a)$ and $\fsync(n, s, a)$ across all $56$ valid parameter triples for $2 \le n \le 7$.
+
+\begin{theorem}[Complete Exact Classification for $2 \le n \le 7$]\label{thm:n-le-7}
+For every $2 \le n \le 7$ and every $1 \le a < s \le n$ \textup{(}all $56$ parameter triples\textup{)},
+\begin{equation}\label{eq:n-le-7}
+  \fsc(n, s, a) = \fsync(n, s, a) = \min\!\left(n - a,\ \binom{n - s + 2}{2}\right).
+\end{equation}
+\end{theorem}
+
+\subsection{Formal Verification and Organization}
+All definitions, lemmas, extremal constructions, and main theorems (Theorems~\ref{thm:upper}--\ref{thm:n-le-7} and Corollary~\ref{cor:pin-frankl}) have been formalized in \textsf{Lean~4} (\texttt{v4.37.1}) atop \textsf{Mathlib4} with zero \texttt{sorry}s, zero \texttt{admit}s, and zero custom axioms, accompanied by an independent zero-dependency \textsf{Rust} verification suite. Section~\ref{sec:prelim} sets up basic notation and \v{C}ern\'y's pair criterion. Section~\ref{sec:upper} proves Theorem~\ref{thm:upper} and Corollary~\ref{cor:pin-frankl}. Section~\ref{sec:corank01} proves Theorem~\ref{thm:corank01}. Section~\ref{sec:families} introduces the cycle-latch and funnel automaton families and establishes Theorem~\ref{thm:sharp-families}(i)--(ii) and the $n \ge a + 6$ regime of Theorem~\ref{thm:sharp-families}(iii). Section~\ref{sec:splicing} develops universal cycle-splicing and proves Theorem~\ref{thm:corank2}, the remaining $n = a + 5$ case of Theorem~\ref{thm:sharp-families}(iii), and Theorem~\ref{thm:n-le-7}. Section~\ref{sec:formal} summarizes the \textsf{Lean~4} formalization and discusses corank~$3$ ($s = n - 3$) for $n \ge 11$.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, let $\cA = (Q, \Sigma, \delta)$ be an automaton on $n = |Q|$ states, often identified with $[n] := \{0, 1, \dots, n - 1\}$. The empty word is denoted by $\varepsilon$, and word action is defined inductively by $\delta(q, \varepsilon) = q$ and $\delta(q, cw) = \delta(\delta(q, c), w)$ for $c \in \Sigma$ and $w \in \Sigma^*$, satisfying $\delta(q, uv) = \delta(\delta(q, u), v)$ and $\delta(S, uv) = \delta(\delta(S, u), v)$ for all $S \subseteq Q$. Plainly $|\delta(S, w)| \le |S|$ for all $S \subseteq Q$ and $w \in \Sigma^*$.
+
+An automaton $\cA$ is \emph{strongly connected} if for all $p, q \in Q$ there exists $w \in \Sigma^*$ with $\delta(p, w) = q$. We recall two elementary facts formalized in \texttt{AvoidCompress/Basic.lean}.
+
+\begin{lemma}[\v{C}ern\'y's Pair Criterion]\label{lem:pair-sync}
+A finite nonempty automaton $\cA = (Q, \Sigma, \delta)$ is synchronizing if and only if for every pair of states $p, q \in Q$ there exists a word $w \in \Sigma^*$ such that $\delta(p, w) = \delta(q, w)$.
+\end{lemma}
+
+\begin{proof}
+Necessity is immediate because a reset word collapses $Q$ to a singleton. Conversely, suppose every pair of states merges. We show by induction on $k \ge 1$ that every subset $T \subseteq Q$ with $|T| \le k$ admits a word $w$ with $|\delta(T, w)| \le 1$. The case $k = 1$ holds with $w = \varepsilon$. If $|T| = k + 1 \ge 2$, choose distinct $u, v \in T$ and a word $w_1$ with $\delta(u, w_1) = \delta(v, w_1)$. Then $\delta(T, w_1) = \delta(T \setminus \{v\}, w_1)$ has cardinality at most $|T| - 1 = k$; choosing $w_2$ by the induction hypothesis with $|\delta(\delta(T, w_1), w_2)| \le 1$ gives $|\delta(T, w_1 w_2)| \le 1$. Taking $T = Q$ completes the proof.
+\end{proof}
+
+\begin{proposition}\label{prop:sc-sync-avoidable}
+Let $\cA = (Q, \Sigma, \delta)$ be a synchronizing automaton with $|Q| = n \ge 2$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Every subset $S \subseteq Q$ with $|S| \ge 2$ is compressible.
+  \item If $\cA$ is also strongly connected, then every state $q \in Q$ is avoidable from $Q$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Let $w_0 \in \Sigma^*$ be a reset word, so $\delta(Q, w_0) = \{z\}$ for some $z \in Q$. For~(i), $|\delta(S, w_0)| \le |\delta(Q, w_0)| = 1 < 2 \le |S|$. For~(ii), since $n \ge 2$, pick $r \in Q \setminus \{q\}$; by strong connectivity there exists $w_1 \in \Sigma^*$ with $\delta(z, w_1) = r$, whence $\delta(Q, w_0 w_1) = \{r\} \not\ni q$.
+\end{proof}
+
+\section{Dual Universal Upper Bounds: Proof of Theorem~\ref{thm:upper}}\label{sec:upper}
+
+We work over the rational vector space $\Q^Q$ of dimension $n = |Q|$ to keep all linear-algebraic arguments exact and constructive.
+
+\subsection{Pushforward Operators and Subspace Stabilization}
+For each subset $T \subseteq Q$, let $\mathbf{1}_T \in \Q^Q$ denote its indicator vector ($\mathbf{1}_T(q) = 1$ if $q \in T$ and $0$ otherwise). For each letter $c \in \Sigma$, define the \emph{pushforward} linear operator $P_c \colon \Q^Q \to \Q^Q$ by
+\begin{equation}\label{eq:push-letter}
+  (P_c v)(x) := \sum_{\substack{q \in Q \\ \delta(q, c) = x}} v(q) \qquad (x \in Q),
+\end{equation}
+and extend $P$ to words inductively by $P_\varepsilon = \mathrm{id}$ and $P_{cw} = P_w \circ P_c$.
+
+\begin{lemma}\label{lem:push-props}
+For every $c \in \Sigma$, $w \in \Sigma^*$, $v \in \Q^Q$, and $T \subseteq Q$:
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\sum_{x \in Q} (P_w v)(x) = \sum_{q \in Q} v(q)$.
+  \item If $v(q) = 0$ for all $q \notin T$, then $(P_w v)(x) = 0$ for all $x \notin \delta(T, w)$.
+  \item If $|\delta(T, c)| = |T|$ \textup{(}i.e., $c$ does not compress $T$\textup{)}, then $P_c(\mathbf{1}_T) = \mathbf{1}_{\delta(T, c)}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) for a single letter $P_c$ follows by partitioning $Q$ into fibers $\{q \in Q : \delta(q, c) = x\}$, and extends to $P_w$ by induction on $w$. Part~(ii) holds for $w = \varepsilon$ trivially; if $v$ vanishes outside $T$ and $y \notin \delta(T, c)$, then no $q \in T$ satisfies $\delta(q, c) = y$, so $(P_c v)(y) = 0$, and induction on $w$ yields~(ii). For~(iii), $|\delta(T, c)| = |T|$ implies that $q \mapsto \delta(q, c)$ is injective on $T$. Hence for each $x \in Q$, the fiber $\{q \in T : \delta(q, c) = x\}$ has cardinality $1$ if $x \in \delta(T, c)$ and $0$ otherwise, so $(P_c \mathbf{1}_T)(x) = \mathbf{1}_{\delta(T, c)}(x)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}\textup{(i)}]
+Let $\varnothing \neq A \subsetneq S \subseteq Q$ with $|S| = s$ and $|A| = a$, and set $k := n - a \ge 1$.
+
+\medskip\noindent\textbf{Case 1:} \emph{At least one state $q_0 \in A$ is avoidable from $Q$.}
+Suppose for contradiction that for every word $w \in \Sigma^*$ with $|w| \le k$, we have both $A \subseteq \delta(S, w)$ and $|\delta(S, w)| = s$. Define the linear constraint map $\Phi \colon \Q^Q \to \Q^A$ by
+\[
+  (\Phi v)(q) := s \cdot v(q) - \sum_{x \in Q} v(x) \qquad (q \in A).
+\]
+Because $A \subsetneq S \subseteq Q$, we have $s \ge 2 > 0$ and there exists an element $b_0 \in S \setminus A \subseteq Q \setminus A$. Given any $y \in \Q^A$, define $v \in \Q^Q$ by $v(q) = y(q)/s$ for $q \in A$, $v(b_0) = -\sum_{q \in A} y(q)/s$, and $v(x) = 0$ for $x \notin A \cup \{b_0\}$. Then $\sum_{x \in Q} v(x) = 0$, so $(\Phi v)(q) = s \cdot (y(q)/s) = y(q)$ for every $q \in A$. Hence $\Phi$ is surjective, and the rank-nullity theorem gives
+\[
+  \dim_{\Q}(\ker \Phi) = \dim_{\Q}(\Q^Q) - \dim_{\Q}(\Q^A) = n - a = k.
+\]
+
+For each integer $i \ge 0$, define the subspace
+\[
+  V_i := \spn_{\Q}\bigl\{ \mathbf{1}_{\delta(S, w)} : w \in \Sigma^*,\ |w| \le i \bigr\} \subseteq \Q^Q.
+\]
+For every $|w| \le k$, our contradiction hypothesis ensures $|\delta(S, w)| = s$ and $A \subseteq \delta(S, w)$, whence $(\Phi \mathbf{1}_{\delta(S, w)})(q) = s \cdot 1 - s = 0$ for all $q \in A$. Thus
+\[
+  V_0 \subseteq V_1 \subseteq \dots \subseteq V_k \subseteq \ker \Phi.
+\]
+Since $S \neq \varnothing$, $\mathbf{1}_S \neq 0$ lies in $V_0$, so $1 \le \dim V_0 \le \dim V_1 \le \dots \le \dim V_k \le k$. A nondecreasing sequence of $k + 1$ integers in $\{1, 2, \dots, k\}$ cannot increase strictly at every step; hence there exists an index $0 \le i < k$ such that $\dim V_i = \dim V_{i + 1}$, and therefore $V_i = V_{i + 1}$.
+
+We claim that $P_c(V_i) \subseteq V_i$ for every letter $c \in \Sigma$. It suffices to check each spanning vector $\mathbf{1}_{\delta(S, u)}$ with $|u| \le i$. Since $|uc| = |u| + 1 \le i + 1 \le k$, our hypothesis implies $|\delta(\delta(S, u), c)| = |\delta(S, uc)| = s = |\delta(S, u)|$. By Lemma~\ref{lem:push-props}(iii),
+\[
+  P_c\bigl(\mathbf{1}_{\delta(S, u)}\bigr) = \mathbf{1}_{\delta(S, uc)} \in V_{i + 1} = V_i,
+\]
+proving $P_c(V_i) \subseteq V_i$. By induction on word length, $P_w(\mathbf{1}_S) \in V_i \subseteq \ker \Phi$ for \emph{every} word $w \in \Sigma^*$ of arbitrary length.
+
+Now choose a word $w_0 \in \Sigma^*$ avoiding $q_0 \in A$ from $Q$, so $q_0 \notin \delta(Q, w_0)$. By Lemma~\ref{lem:push-props}(ii) (with $T = Q$), $(P_{w_0} \mathbf{1}_S)(q_0) = 0$; by Lemma~\ref{lem:push-props}(i), $\sum_{x \in Q} (P_{w_0} \mathbf{1}_S)(x) = \sum_{q \in Q} \mathbf{1}_S(q) = s$. Consequently,
+\[
+  0 = \bigl(\Phi(P_{w_0} \mathbf{1}_S)\bigr)(q_0) = s \cdot 0 - s = -s \neq 0,
+\]
+a contradiction.
+
+\medskip\noindent\textbf{Case 2:} \emph{$\cA$ is synchronizing and no state of $A$ is avoidable from $Q$.}
+Let $w_0 \in \Sigma^*$ be a reset word with $\delta(Q, w_0) = \{z\}$. Every state $x \neq z$ is avoided by $w_0$; since no state of $A$ is avoidable, we must have $A = \{z\}$ (so $a = 1$) and $z \in \delta(Q, w)$ for every $w \in \Sigma^*$. In particular, for every $c \in \Sigma$, $\{z\} \subseteq \delta(Q, w_0 c) = \{\delta(z, c)\}$, so $\delta(z, c) = z$ for all $c \in \Sigma$, i.e., $z$ is a universal sink ($\delta(z, w) = z$ for all $w \in \Sigma^*$). Because $A = \{z\} \subsetneq S$, there exists $p \in S \setminus \{z\}$. Since $\delta(p, w_0) = z$, let $w_1 \in \Sigma^*$ be a shortest word satisfying $\delta(p, w_1) = z$. The $|w_1| + 1$ prefix states $\delta(p, u)$ along prefixes $u$ of $w_1$ must be pairwise distinct (otherwise excising the loop between two equal prefix states would yield a shorter word mapping $p$ to $z$), so $|w_1| + 1 \le |Q| = n$, i.e., $|w_1| \le n - 1 = n - a$. Since $p, z \in S$ are distinct and $\delta(p, w_1) = z = \delta(z, w_1)$, Lemma~\ref{lem:pair-sync}'s shrinking step gives $|\delta(S, w_1)| < |S|$.
+\end{proof}
+
+\subsection{Frankl's Skew Set-Pair Theorem via Bivariate Polynomials}
+To establish Theorem~\ref{thm:upper}(ii)--(iii), we give a self-contained linear-algebraic proof of Frankl's skew set-pair theorem~\cite{Frankl1982}.
+
+\begin{theorem}[{Frankl~\cite{Frankl1982}}]\label{thm:frankl}
+Let $Q$ be a finite set, let $k \ge 0$, and suppose $X_0, \dots, X_{m - 1} \subseteq Q$ and $Y_0, \dots, Y_{m - 1} \subseteq Q$ satisfy $|X_i| \le k$ and $1 \le |Y_j| \le 2$ for all $0 \le i, j < m$, together with:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item $X_j \cap Y_j = \varnothing$ for all $0 \le j < m$; and
+  \item $X_i \cap Y_j \neq \varnothing$ for all $0 \le i < j < m$.
+\end{enumerate}
+Then $m \le \binom{k + 2}{2}$.
+\end{theorem}
+
+\begin{proof}
+Fix an injection $\iota \colon Q \hookrightarrow \Q$, and write each $Y_j = \{u_j, v_j\}$ (allowing $u_j = v_j$ if $|Y_j| = 1$). Associate to each $0 \le j < m$ the evaluation point
+\[
+  p_j := \bigl(\iota(u_j) + \iota(v_j),\ \iota(u_j)\iota(v_j)\bigr) \in \Q^2,
+\]
+and to each subset $X \subseteq Q$ the bivariate polynomial $F_X(s_1, s_2) \in \Q[s_1, s_2]$ defined by
+\begin{equation}\label{eq:skew-poly}
+  F_X(s_1, s_2) := \prod_{q \in X} \bigl(\iota(q)^2 - \iota(q) s_1 + s_2\bigr).
+\end{equation}
+Each factor $\iota(q)^2 - \iota(q) s_1 + s_2$ has total degree $1$ in $(s_1, s_2)$, so whenever $|X| \le k$, $F_X$ belongs to the subspace $\Q[s_1, s_2]_{\le k}$ spanned by the monomials $\mathcal{B}_k := \{s_1^\alpha s_2^\beta : \alpha, \beta \ge 0,\ \alpha + \beta \le k\}$, whose cardinality is $\sum_{\alpha = 0}^k (k + 1 - \alpha) = \binom{k + 2}{2}$.
+
+Evaluating each quadratic-root factor at $p_j$ yields the factorization
+\[
+  \iota(q)^2 - \iota(q)\bigl(\iota(u_j) + \iota(v_j)\bigr) + \iota(u_j)\iota(v_j)
+  = \bigl(\iota(q) - \iota(u_j)\bigr)\bigl(\iota(q) - \iota(v_j)\bigr).
+\]
+Consequently, the evaluation vectors $v^{(i)} := \bigl(F_{X_i}(p_0), \dots, F_{X_i}(p_{m - 1})\bigr) \in \Q^m$ ($0 \le i < m$) satisfy:
+\begin{itemize}[leftmargin=2em]
+  \item For $i = j$: since $X_j \cap \{u_j, v_j\} = \varnothing$ and $\iota$ is injective, every factor $(\iota(q) - \iota(u_j))(\iota(q) - \iota(v_j))$ with $q \in X_j$ is nonzero in $\Q$, so $v^{(j)}_j = F_{X_j}(p_j) \neq 0$.
+  \item For $i < j$: since $X_i \cap \{u_j, v_j\} \neq \varnothing$, some $q \in X_i$ equals $u_j$ or $v_j$, annihilating the corresponding factor, so $v^{(i)}_j = F_{X_i}(p_j) = 0$.
+\end{itemize}
+Thus the $m \times m$ matrix $\bigl(v^{(i)}_j\bigr)_{0 \le i, j < m}$ is upper-triangular with nonzero diagonal entries, so $v^{(0)}, \dots, v^{(m - 1)}$ span $\Q^m$. On the other hand, every $v^{(i)}$ lies in the image of the linear evaluation map $\Psi \colon \Q^{\mathcal{B}_k} \to \Q^m$ sending $(c_{\alpha, \beta}) \mapsto \bigl(\sum_{(\alpha, \beta)} c_{\alpha, \beta} p_{j, 1}^\alpha p_{j, 2}^\beta\bigr)_{j = 0}^{m - 1}$. Therefore $\Psi$ is surjective, whence $m = \dim_{\Q}(\Q^m) \le |\mathcal{B}_k| = \binom{k + 2}{2}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:upper}\textup{(ii)--(iii)} and Corollary~\ref{cor:pin-frankl}]
+For~(ii), let $S \subseteq Q$ ($|S| = s$) be compressible, and let $w_0 = c_1 c_2 \cdots c_m \in \Sigma^*$ be a compressing word for $S$ of minimum length $m$. For each $0 \le i < m$, let $w_{\le i} := c_1 \cdots c_i$ and $w_{> i} := c_{i + 1} \cdots c_m$, and set $S_i := \delta(S, w_{\le i})$. By minimality of $m$, $|S_i| = s$ for every $0 \le i < m$, so its complement $X_i := Q \setminus S_i$ has cardinality $k := n - s$. Meanwhile, $|\delta(S_j, w_{> j})| = |\delta(S, w_0)| < s = |S_j|$, so $q \mapsto \delta(q, w_{> j})$ is not injective on $S_j$; choose a colliding pair $Y_j = \{u_j, v_j\} \subseteq S_j$ ($u_j \neq v_j$) with $\delta(u_j, w_{> j}) = \delta(v_j, w_{> j})$. By construction $X_j \cap Y_j = \varnothing$. If $X_i \cap Y_j = \varnothing$ held for some $0 \le i < j$, then $Y_j \subseteq S_i$, so $w_{> j}$ would merge $u_j \neq v_j$ inside $S_i$, making $w_{\le i} w_{> j}$ a compressing word for $S$ of length $i + (m - j) < m$, contradicting minimality of $m$. Thus $X_i \cap Y_j \neq \varnothing$ for all $0 \le i < j < m$, and Theorem~\ref{thm:frankl} gives $m \le \binom{n - s + 2}{2}$.
+
+For~(iii), if $\cA$ is synchronizing and $\varnothing \neq A \subsetneq S \subseteq Q$ with $|S| = s \ge 2$ and $|A| = a$, then $S$ is compressible by Proposition~\ref{prop:sc-sync-avoidable}(i), so $\tau_{\cA}(S, A) \le \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ by combining~(i) and~(ii).
+
+Finally, for Corollary~\ref{cor:pin-frankl}, starting from $T_0 = Q$ ($|T_0| = n$), as long as $|T_r| \ge 2$, part~(ii) produces a word $u_r$ of length at most $\binom{n - |T_r| + 2}{2}$ with $|T_{r + 1}| < |T_r|$, where $T_{r + 1} = \delta(T_r, u_r)$. Because the visited cardinalities $|T_0| > |T_1| > \dots$ form a strictly decreasing sequence of integers in $\{2, 3, \dots, n\}$, their coranks $k_r = n - |T_r|$ form a subset of $\{0, 1, \dots, n - 2\}$, giving total length at most $\sum_{k = 0}^{n - 2} \binom{k + 2}{2} = \binom{n + 1}{3} = (n^3 - n)/6$.
+\end{proof}
+
+\section{Exact Thresholds at Corank $0$ and Corank $1$: Proof of Theorem~\ref{thm:corank01}}\label{sec:corank01}
+
+A striking feature of coranks $0$ and $1$ is that the upper bounds $1$ and $\min(n - a, 3)$ hold across \emph{all} automata satisfying Lemma~\ref{lem:szykula}'s avoidability hypothesis, without assuming synchronizability.
+
+\begin{lemma}[Unique Colliding-Pair Lemma]\label{lem:colliding-pair}
+Let $Q$ be an $n$-element set and $f \colon Q \to Q$ a non-surjective map. Then there exist distinct $u^*, v^* \in Q$ with $f(u^*) = f(v^*)$ such that for every $x \in Q$, if $|f(Q \setminus \{x\})| = n - 1$, then $x \in \{u^*, v^*\}$.
+\end{lemma}
+
+\begin{proof}
+Since $|f(Q)| < |Q|$, $f$ is not injective; pick $u^* \neq v^*$ with $f(u^*) = f(v^*)$. If $x \notin \{u^*, v^*\}$, then both $u^*$ and $v^*$ belong to $Q \setminus \{x\}$ and have the same image under $f$, whence $|f(Q \setminus \{x\})| \le |Q \setminus \{x, v^*\}| = n - 2 < n - 1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:corank01}]
+\textbf{(i) Corank $0$ ($s = n$).} Here $S = Q$. If some $q_0 \in A$ is avoidable from $Q$, then not every letter $c \in \Sigma$ acts bijectively on $Q$ (otherwise $\delta(Q, w) = Q \ni q_0$ for all $w \in \Sigma^*$). Choosing a non-bijective letter $c \in \Sigma$ gives $|\delta(Q, c)| < n = |S|$ in length $1$, so $\fgen(n, n, a) \le 1$. Likewise, for synchronizing automata ($n \ge 2$), Theorem~\ref{thm:upper}(iii) gives $\fsync(n, n, a) \le \min(n - a, \binom{2}{2}) = 1$. Since $A \subseteq S$ and $|S| = s$, the empty word $\varepsilon$ never avoids $A$ or compresses $S$, so $\fsc(n, n, a) \ge 1$ (realized by \v{C}ern\'y's binary automaton $\cC_n$ below with $S = Q$ and $A = \{0, \dots, a - 1\}$).
+
+\medskip\noindent\textbf{(ii) Corank $1$ ($s = n - 1$, $n \ge 3$, $1 \le a \le n - 2$).}
+For synchronizing automata, Theorem~\ref{thm:upper}(iii) gives $\fsync(n, n - 1, a) \le \min(n - a, \binom{3}{2}) = \min(n - a, 3)$. We next prove $\fgen(n, n - 1, a) \le \min(n - a, 3)$ assuming only that some $q_0 \in A$ is avoidable from $Q$. When $n - a \le 3$, Theorem~\ref{thm:upper}(i) already yields $\tau_{\cA}(S, A) \le n - a = \min(n - a, 3)$. Assume now $n - a \ge 4$, and suppose for contradiction that no word of length at most $3$ avoids $A$ or compresses $S$.
+
+Write $S = Q \setminus \{c_0\}$. For every word $w \in \Sigma^*$ with $|w| \le 3$, our hypothesis gives $A \subseteq \delta(S, w)$ and $|\delta(S, w)| = n - 1$. Because $q_0 \in A$ is avoidable from $Q$, there exists a non-bijective letter $c^* \in \Sigma$, so $|\delta(Q, c^*)| \le n - 1$. Let $\{u^*, v^*\}$ be a colliding pair for $q \mapsto \delta(q, c^*)$ furnished by Lemma~\ref{lem:colliding-pair}. For any word $w$ with $|w| \le 2$ and $\delta(S, w) = Q \setminus \{x\}$, the word $w c^*$ has length $|w| + 1 \le 3$, so $|\delta(Q \setminus \{x\}, c^*)| = |\delta(S, w c^*)| = n - 1$, forcing $x \in \{u^*, v^*\}$ by Lemma~\ref{lem:colliding-pair}. Taking $w = \varepsilon$ yields $c_0 \in \{u^*, v^*\}$.
+
+We distinguish two cases:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Subcase 2a: $\delta(S, c) = S$ for every $c \in \Sigma$.} For each $c \in \Sigma$, either $c$ acts bijectively on $Q$ (so $\delta(Q, c) = Q$), or $|\delta(Q, c)| \le n - 1 = |\delta(S, c)|$ with $\delta(S, c) \subseteq \delta(Q, c)$, forcing $\delta(Q, c) = \delta(S, c) = S$. Hence the two-set family $\mathcal{F} = \{Q, S\}$ is closed under $\delta(\cdot, c)$ for every $c \in \Sigma$. By induction on $|w|$, $\delta(Q, w) \in \{Q, S\}$ for all $w \in \Sigma^*$; since $q_0 \in A \subseteq S \subseteq Q$, $q_0 \in \delta(Q, w)$ for all $w$, contradicting avoidability of $q_0$.
+  \item \emph{Subcase 2b: There exists $c_1 \in \Sigma$ with $S_1 := \delta(S, c_1) \neq S$.} Since $|c_1| = 1 \le 3$, $|S_1| = n - 1$ and $A \subseteq S_1$, so $S_1 = Q \setminus \{p_1\}$ for some $p_1 \neq c_0$. Applying our length-$\le 2$ observation to $w = c_1$ shows $p_1 \in \{u^*, v^*\}$. Since $c_0 \neq p_1$ both lie in the $2$-element set $\{u^*, v^*\}$, we have $\{u^*, v^*\} = \{c_0, p_1\}$. Now for every $c \in \Sigma$:
+  \begin{enumerate}[label=\textup{(\alph*)},nosep]
+    \item $|c| = 1 \le 2$ implies $\delta(S, c) = Q \setminus \{y\}$ with $y \in \{u^*, v^*\} = \{c_0, p_1\}$, so $\delta(S, c) \in \{S, S_1\}$;
+    \item $|c_1 c| = 2 \le 2$ implies $\delta(S_1, c) = \delta(S, c_1 c) = Q \setminus \{y'\}$ with $y' \in \{u^*, v^*\} = \{c_0, p_1\}$, so $\delta(S_1, c) \in \{S, S_1\}$;
+    \item either $\delta(Q, c) = Q$, or $|\delta(Q, c)| \le n - 1 = |\delta(S, c)|$ forces $\delta(Q, c) = \delta(S, c) \in \{S, S_1\}$.
+  \end{enumerate}
+  Thus the three-set family $\mathcal{F} = \{Q, S, S_1\}$ is closed under $\delta(\cdot, c)$ for all $c \in \Sigma$. Because $A$ is contained in all three sets $Q, S, S_1$, we obtain $q_0 \in A \subseteq \delta(Q, w)$ for all $w \in \Sigma^*$, again contradicting avoidability of $q_0$.
+\end{itemize}
+
+\medskip\noindent\textbf{Matching lower bound on $\cC_n$.} Recall \v{C}ern\'y's binary automaton $\cC_n = ([n], \{\alpha, \beta\}, \delta)$ ($n \ge 2$) defined by $\alpha(i) = (i + 1) \bmod n$, $\beta(0) = 1$, and $\beta(i) = i$ for $1 \le i < n$. Clearly $\alpha$ acts transitively on $[n]$, so $\cC_n$ is strongly connected; and for any pair $0 \le p < q < n$ with cyclic gap $d = q - p \in \{1, \dots, n - 1\}$, applying $\alpha^{n - p}\beta$ sends $\{p, q\} \mapsto \{0, d\} \mapsto \{1, d\}$, merging immediately if $d = 1$ and decreasing the cyclic gap to $d - 1$ if $d \ge 2$, so $\cC_n$ is synchronizing by Lemma~\ref{lem:pair-sync}.
+
+Take $S = [n] \setminus \{0\}$ ($|S| = n - 1$). Direct calculation gives $\alpha([n] \setminus \{0\}) = [n] \setminus \{1\}$ and $\beta([n] \setminus \{0\}) = [n] \setminus \{0\}$.
+\begin{itemize}[leftmargin=2em]
+  \item If $a = n - 2$ ($\min(n - a, 3) = 2$), set $A = \{2, 3, \dots, n - 1\}$. Every word $w$ with $|w| \le 1$ maps $S$ into $\{[n] \setminus \{0\}, [n] \setminus \{1\}\}$, both of cardinality $n - 1$ and containing $A$, so $\tau_{\cC_n}(S, A) \ge 2$.
+  \item If $1 \le a \le n - 3$ ($n \ge 4$, $\min(n - a, 3) = 3$), set $A = \{3, 4, \dots, a + 2\} \subseteq \{3, \dots, n - 1\}$. Since $\alpha([n] \setminus \{1\}) = [n] \setminus \{2\}$ and $\beta([n] \setminus \{1\}) = [n] \setminus \{0\}$, every word $w$ with $|w| \le 2$ maps $S$ into $\{[n] \setminus \{0\}, [n] \setminus \{1\}, [n] \setminus \{2\}\}$, all of cardinality $n - 1$ and containing $A$, so $\tau_{\cC_n}(S, A) \ge 3$. \qedhere
+\end{itemize}
+\end{proof}
+
+\section{Extremal Binary Families Achieving $n - |A|$: Proof of Theorem~\ref{thm:sharp-families}(i)--(ii)}\label{sec:families}
+
+We now construct two explicit families of $2$-letter strongly connected synchronizing $n$-state automata showing that the subspace bound $n - |A|$ is sharp far beyond $(|S|, |A|) = (2, 1)$.
+
+\subsection{The Cycle-Latch Family $\cE_{n, a}$ for $s = a + 1$}
+When $a = 1$ ($s = 2$, $n \ge 3$), Szyku{\l}a's Figure~2 automaton~\cite{Szykula2026} on $[n]$ with $\alpha(i) = \min(i + 1, n - 1)$, $\beta(n - 1) = 0$, and $\beta(i) = n - 1$ ($i < n - 1$) is reset to $\{n - 1\}$ by $\alpha^{n - 1}$, is strongly connected via $p \xrightarrow{\alpha^{n - 1}} n - 1 \xrightarrow{\beta} 0 \xrightarrow{\alpha^q} q$, and for $S = \{0, n - 1\}, A = \{n - 1\}$ keeps $\delta(S, w) \in \{\{j, n - 1\} : 0 \le j \le n - 2\}$ for all $|w| \le n - 2$, giving $\tau = n - 1$. When $n - a = 2$ ($a = n - 2, s = n - 1$), \v{C}ern\'y's $\cC_n$ already achieves $\tau = 2 = n - a$ by Theorem~\ref{thm:corank01}(ii).
+
+For all $a \ge 2$ and $m := n - a \ge 3$, we define the \emph{cycle-latch automaton} $\cE_{n, a} = ([n], \{\alpha, \beta\}, \delta)$ by
+\begin{equation}\label{eq:cycle-latch}
+  \alpha(i) = \begin{cases} i + 1 & \text{if } 0 \le i < n - 1, \\ m & \text{if } i = n - 1, \end{cases}
+  \qquad
+  \beta(i) = \begin{cases} m & \text{if } 0 \le i \le m - 2, \\ m + 1 & \text{if } i = m - 1, \\ 0 & \text{if } i = m, \\ i & \text{if } m + 1 \le i < n. \end{cases}
+\end{equation}
+Figure~\ref{fig:extremal-families}(a) depicts $\cE_{n, a}$: $\alpha$ advances the runway $0 \to 1 \to \dots \to m - 1 \to m$ into an $a$-cycle $(m\ \ m+1\ \ \dots\ \ n-1)$ on $A := \{m, m + 1, \dots, n - 1\}$, while $\beta$ latches $\{0, \dots, m - 2\}$ onto $m$, returns $m \mapsto 0$, fixes $m + 1, \dots, n - 1$, and merges $\{m - 1, m + 1\} \mapsto m + 1$.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[->,>=Stealth,shorten >=1pt,auto,node distance=1.55cm,semithick,
+  every state/.style={minimum size=17pt,inner sep=1pt,font=\scriptsize}]
+  % Panel (a): Cycle-Latch E_{6,2} (m=4, a=2)
+  \node[font=\footnotesize\bfseries] at (2.3, 1.55) {(a) Cycle-Latch $\cE_{6, 2}$ ($s=3, a=2, \tau=4$)};
+  \node[state] (e0) at (0,0) {$0$};
+  \node[state] (e1) at (1.35,0) {$1$};
+  \node[state] (e2) at (2.7,0) {$2$};
+  \node[state] (e3) at (4.05,0) {$3$};
+  \node[state,fill=gray!18] (e4) at (2.0,-1.45) {$4$};
+  \node[state,fill=gray!18] (e5) at (4.05,-1.45) {$5$};
+
+  \path (e0) edge node[above,font=\scriptsize]{$\alpha$} (e1)
+        (e1) edge node[above,font=\scriptsize]{$\alpha$} (e2)
+        (e2) edge node[above,font=\scriptsize]{$\alpha$} (e3)
+        (e3) edge[bend right=15] node[left,font=\scriptsize]{$\alpha$} (e4)
+        (e4) edge[bend left=15] node[above,font=\scriptsize]{$\alpha$} (e5)
+        (e5) edge[bend left=15] node[below,font=\scriptsize]{$\alpha$} (e4)
+        (e0) edge[bend right=18] node[below left,font=\scriptsize]{$\beta$} (e4)
+        (e1) edge node[left,font=\scriptsize]{$\beta$} (e4)
+        (e2) edge node[right,font=\scriptsize]{$\beta$} (e4)
+        (e3) edge node[right,font=\scriptsize]{$\beta$} (e5)
+        (e4) edge[bend left=38] node[below left,font=\scriptsize]{$\beta$} (e0)
+        (e5) edge[loop right] node[right,font=\scriptsize]{$\beta$} (e5);
+
+  % Panel (b): Funnel F_{7,4,2} (s=4, a=2, k=3, tau=5)
+  \begin{scope}[xshift=7.3cm]
+    \node[font=\footnotesize\bfseries] at (2.4, 1.55) {(b) Funnel $\cF_{7, 4, 2}$ ($s=4, a=2, \tau=5$)};
+    \node[state] (f3) at (0,0) {$3$};
+    \node[state] (f0) at (1.3,0) {$0$};
+    \node[state,fill=gray!18] (f1) at (2.6,0) {$1$};
+    \node[state,fill=gray!18] (f2) at (3.9,0) {$2$};
+    \node[state] (f4) at (3.9,-1.45) {$4$};
+    \node[state] (f5) at (2.2,-1.45) {$5$};
+    \node[state] (f6) at (0.5,-1.45) {$6$};
+
+    \path (f3) edge node[above,font=\scriptsize]{$\alpha$} (f0)
+          (f0) edge node[above,font=\scriptsize]{$\alpha$} (f1)
+          (f1) edge node[above,font=\scriptsize]{$\alpha$} (f2)
+          (f2) edge node[right,font=\scriptsize]{$\alpha$} (f4)
+          (f4) edge node[above,font=\scriptsize]{$\beta$} (f5)
+          (f5) edge node[above,font=\scriptsize]{$\beta$} (f6)
+          (f6) edge node[left,font=\scriptsize]{$\beta$} (f3)
+          (f4) edge[bend right=12] node[above right,font=\scriptsize]{$\alpha$} (f0)
+          (f5) edge node[left,font=\scriptsize]{$\alpha$} (f0)
+          (f6) edge[loop left] node[left,font=\scriptsize]{$\alpha$} (f6);
+  \end{scope}
+\end{tikzpicture}
+\caption{Representative instances of the binary extremal families achieving $\tau = n - |A|$ (shaded states form $A$; in panel~(b), self-loops $\beta(i) = i$ on $S = \{0, 1, 2, 3\}$ are omitted for visual clarity).}\label{fig:extremal-families}
+\end{figure}
+
+\begin{proposition}\label{prop:cycle-latch}
+For every $a \ge 2$ and $n \ge a + 3$, the binary automaton $\cE_{n, a}$ is strongly connected and synchronizing. Moreover, for $A = \{m, \dots, n - 1\}$ \textup{(}$m = n - a$\textup{)} and $S = \{0\} \cup A$, one has $|S| = a + 1$, $|A| = a$, and $\tau_{\cE_{n, a}}(S, A) = n - a$.
+\end{proposition}
+
+\begin{proof}
+\emph{Strong connectivity.} From any state $p \in [n]$, $\alpha^m$ enters $A$, where $\alpha$ acts transitively as an $a$-cycle, reaching $m$. From $m$, $\beta(m) = 0$, and $\alpha^q(0)$ reaches every $0 \le q \le m$ while $\alpha^{m + r}(0) = m + r$ reaches every $m + r \in A$.
+
+\emph{Synchronizability.} By Lemma~\ref{lem:pair-sync}, let $p, q \in [n]$. Applying $\alpha^m$ maps both into $A$; if they coincide we are done, and otherwise rotating around the $a$-cycle $A$ by a power of $\alpha$ brings the pair to $P_r := \{m, m + r\}$ for some $1 \le r \le a - 1$. Because $m \ge 3$, we have $1 \le m - 2$ and thus $\beta(1) = m$. Consequently, $\beta\alpha\beta(m) = \beta(\alpha(0)) = \beta(1) = m$, while for every $1 \le r \le a - 2$, $\beta\alpha\beta(m + r) = \beta(\alpha(m + r)) = \beta(m + r + 1) = m + r + 1$, so $\beta\alpha\beta(P_r) = P_{r + 1}$. Repeating $\beta\alpha\beta$ brings any $P_r$ to $P_{a - 1} = \{m, n - 1\}$. Now let $r^* := (a + 1 - ((m - 1) \bmod a)) \bmod a \in \{0, \dots, a - 1\}$, so that $(r^* + m - 1) \bmod a = 1$.
+\begin{itemize}[leftmargin=2em]
+  \item If $r^* = 0$ (so $(m - 1) \bmod a = 1$), applying $\beta\alpha\beta$ to $P_{a - 1} = \{m, n - 1\}$ yields $\{m, 0\}$ (since $n - 1 \xrightarrow{\beta} n - 1 \xrightarrow{\alpha} m \xrightarrow{\beta} 0$); applying $\alpha^{m - 1}$ then sends $\{m, 0\} \mapsto \{m + ((m - 1) \bmod a), m - 1\} = \{m + 1, m - 1\}$, which merges to $\{m + 1\}$ under $\beta$.
+  \item If $1 \le r^* \le a - 1$, applying $\alpha$ to $P_{a - 1}$ gives $P_1 = \{m + 1, m\}$, applying $(\beta\alpha\beta)^{r^* - 1}$ reaches $P_{r^*} = \{m + r^*, m\}$, applying $\beta$ gives $\{m + r^*, 0\}$, applying $\alpha^{m - 1}$ gives $\{m + 1, m - 1\}$, and applying $\beta$ merges the pair to $\{m + 1\}$.
+\end{itemize}
+
+\emph{Lower bound $\tau_{\cE_{n, a}}(S, A) \ge m = n - a$.} Define $T_j := \{j\} \cup A$ for $0 \le j < m$, so $S = T_0$, $|T_j| = a + 1$, and $A \subseteq T_j$. Because $\alpha(A) = A$, for every $0 \le j < m - 1$ we have $\alpha(T_j) = \{j + 1\} \cup A = T_{j + 1}$, while $\beta(j) = m$, $\beta(m) = 0$, and $\beta(i) = i$ ($i > m$) give $\beta(T_j) = \{m, 0, m + 1, \dots, n - 1\} = T_0$. By induction on $|w| \le m - 1$, every word $w$ of length at most $m - 1$ satisfies $\delta(S, w) = T_j$ for some $0 \le j \le |w| \le m - 1$, so neither avoidance of $A$ nor compression occurs before length $m$. Combined with Theorem~\ref{thm:upper}(i), $\tau_{\cE_{n, a}}(S, A) = n - a$, proving Theorem~\ref{thm:sharp-families}(i).
+\end{proof}
+
+\subsection{The Funnel Family $\cF_{n, s, a}$ for $s - a \ge 2$ and $n - s \ge 2$}
+For integers $a \ge 1$, $s \ge a + 2$, and $n \ge s + 2$, set $\rho := 0$ if $s = a + 2$ and $\rho := s - 2$ if $s \ge a + 3$, and define the \emph{funnel automaton} $\cF_{n, s, a} = ([n], \{\alpha, \beta\}, \delta)$ (illustrated in Figure~\ref{fig:extremal-families}(b)) by
+\begin{equation}\label{eq:funnel}
+  \alpha(i) = \begin{cases}
+    i + 1 & \text{if } 0 \le i < a, \\
+    s & \text{if } i = a, \\
+    0 & \text{if } i = a + 1, \\
+    i - 1 & \text{if } a + 2 \le i < s, \\
+    \rho & \text{if } s \le i < n - 1, \\
+    n - 1 & \text{if } i = n - 1,
+  \end{cases}
+  \qquad
+  \beta(i) = \begin{cases}
+    i & \text{if } 0 \le i < s, \\
+    i + 1 & \text{if } s \le i < n - 1, \\
+    s - 1 & \text{if } i = n - 1.
+  \end{cases}
+\end{equation}
+
+\begin{proposition}\label{prop:funnel}
+Let $a \ge 1$, $s \ge a + 2$, and $n \ge s + 2$, and set $S = \{0, 1, \dots, s - 1\}$ and $A = \{1, 2, \dots, a\}$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item $\cF_{n, s, a}$ is strongly connected and synchronizing.
+  \item If $s = a + 2$, then $\tau_{\cF_{n, a + 2, a}}(S, A) = n - a$ \textup{(}for all $n \ge a + 4$\textup{)}.
+  \item If $s = a + 3$ and $n \ge a + 6$, then $\tau_{\cF_{n, a + 3, a}}(S, A) = n - a$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\textbf{(i) Strong connectivity and synchronizability.} Set $k := n - s \ge 2$. Under $\beta$, every state in $S$ is fixed, whereas $s \to s + 1 \to \dots \to n - 1 \to s - 1 \in S$; thus $\beta^k$ fixes $S$ pointwise and maps the entire complement $\{s, \dots, n - 1\}$ onto $s - 1$. On $S$, $\alpha$ traces the single directed path
+\[
+  s - 1 \to s - 2 \to \dots \to a + 1 \to 0 \to 1 \to \dots \to a \to s,
+\]
+so the hitting time $h(i) := a + 1 - i$ ($0 \le i \le a$) and $h(i) := i + 1$ ($a + 1 \le i < s$) defines a bijection $h \colon S \to \{1, 2, \dots, s\}$ such that $\alpha^{h(i)}(i) = s$ and $\alpha^t(i) \in S$ with $h(\alpha^t(i)) = h(i) - t$ for all $0 \le t < h(i)$.
+
+For strong connectivity, any $p \in [n]$ maps under $\beta^k$ to $p' \in S$ and under $\alpha^{h(p')}$ to $s$; from $s$, $\beta^{q - s}$ reaches every $q \in \{s, \dots, n - 1\}$, while $\beta^k(s) = s - 1$ (with $h(s - 1) = s$) followed by $\alpha^{s - h(q)}$ reaches the unique state $q \in S$ of hitting time $h(q)$.
+
+For synchronizability, given $p, q \in [n]$, apply $\beta^k$ to obtain $p_0, q_0 \in S$. If $p_0 = q_0$ they have merged; otherwise $h(p_0) \neq h(q_0)$, say $h(p_0) < h(q_0)$. Applying $\alpha^{h(p_0)}$ sends $p_0 \mapsto s$ and $q_0 \mapsto v_1 \in S$. Next, applying $\beta^{k - 1}$ sends $s \mapsto n - 1$ while fixing $v_1 \in S$. Next, because $\alpha(n - 1) = n - 1$, applying $\alpha^{h(v_1)}$ keeps $n - 1$ fixed and sends $v_1 \mapsto s$. Finally, applying $\beta^k$ merges $\{n - 1, s\} \mapsto \{s - 1\}$.
+
+\medskip\noindent\textbf{(ii) Gap $s - a = 2$ ($s = a + 2$, $k = n - a - 2 \ge 2$).} Note that $\alpha(\{0\} \cup A) = \{s\} \cup A$ and $\beta(\{0\} \cup A) = \{0\} \cup A$. Define $k + 2$ subsets of cardinality $a + 2$ containing $A$:
+\[
+  T_j := A \cup \{0, a + 1 + j\} \quad (0 \le j \le k), \qquad T_{k + 1} := A \cup \{a + 2, n - 1\},
+\]
+so $S = T_0$. For $0 \le j < k$, $\alpha(a + 1 + j) = 0$ gives $\alpha(T_j) = A \cup \{0, s\} = T_1$; for $j = k$, $\alpha(n - 1) = n - 1$ gives $\alpha(T_k) = T_{k + 1}$. Meanwhile, $\beta(T_0) = T_0$, $\beta(T_j) = T_{j + 1}$ for $1 \le j < k$, and $\beta(T_k) = T_0$. By induction on $|w| \le k$, every word of length at most $k$ satisfies $\delta(S, w) = T_j$ for some $j \le |w| \le k$; appending one final letter $b \in \{\alpha, \beta\}$ at length $k + 1 = n - a - 1$ lands inside $\{T_0, \dots, T_k, T_{k + 1}\}$, all of cardinality $a + 2$ and containing $A$. Thus $\tau_{\cF_{n, a + 2, a}}(S, A) = n - a$. Combining this with \v{C}ern\'y's $\cC_n$ at $n = a + 3$ (Theorem~\ref{thm:corank01}(ii), where $\min(3, 3) = 3 = n - a$) proves Theorem~\ref{thm:sharp-families}(ii).
+
+\medskip\noindent\textbf{(iii) Gap $s - a = 3$ ($s = a + 3$, $k = n - a - 3 \ge 3$).} Here $\rho = s - 2 = a + 1$. Define
+\begin{align*}
+  T_j &:= A \cup \{0, a + 1, a + 2 + j\} \quad (0 \le j \le k), &
+  T_{k + 1} &:= A \cup \{0, a + 3, n - 1\}, \\
+  U_1 &:= A \cup \{a + 1, a + 3, n - 1\}, &
+  U_2 &:= A \cup \{0, a + 2, a + 4\}.
+\end{align*}
+Because $n \ge a + 6$, $a + 4 < n - 1 < n$, so all $k + 4$ sets $T_0, \dots, T_{k + 1}, U_1, U_2$ have cardinality $a + 3 = s$ and contain $A$. Direct evaluation gives $\alpha(T_j) = T_1$ ($0 \le j < k$), $\alpha(T_k) = T_{k + 1}$, $\beta(T_0) = T_0$, $\beta(T_j) = T_{j + 1}$ ($1 \le j < k$), $\beta(T_k) = T_0$, $\alpha(T_{k + 1}) = U_1$, and $\beta(T_{k + 1}) = U_2$. Hence every word $w$ of length $|w| \le k$ reaches some $T_j$ ($j \le k$), every word of length $\le k + 1$ reaches $\{T_0, \dots, T_{k + 1}\}$, and every word of length $\le k + 2 = n - a - 1$ reaches $\{T_0, \dots, T_{k + 1}, U_1, U_2\}$. Therefore $\tau_{\cF_{n, a + 3, a}}(S, A) = n - a$.
+\end{proof}
+
+\section{Cycle-Splicing and Exact Corank-$2$ Thresholds: Proofs of Theorems~\ref{thm:corank2} and~\ref{thm:n-le-7}}\label{sec:splicing}
+
+To resolve corank~$2$ ($s = n - 2$) across all $n \ge 4$ and $1 \le a \le n - 3$, observe first that Theorem~\ref{thm:upper}(iii) gives $\fsync(n, n - 2, a) \le \min\bigl(n - a, \binom{4}{2}\bigr) = \min(n - a, 6)$. Moreover, when $n - a = 3$ ($s = n - 2 = a + 1$) and when $n - a = 4$ ($s = n - 2 = a + 2$), Theorem~\ref{thm:sharp-families}(i) and~(ii) already yield binary strongly connected synchronizing witnesses achieving $3$ and $4$. It remains to construct binary strongly connected synchronizing witnesses achieving $5$ when $n - a = 5$ ($n \ge 6$) and $6$ when $n - a \ge 6$ ($n \ge 7, 1 \le a \le n - 6$).
+
+\subsection{The Universal Cycle-Splicing Lemma}
+Let $\cA_0 = ([n_0], \{\alpha_0, \beta_0\}, \delta_0)$ be a binary base automaton and fix a splice state $q_* \in [n_0]$. For any $n \ge n_0$, define the \emph{cycle-spliced automaton} $\cA_n = \mathrm{Splice}(\cA_0, q_*; n) = ([n], \{\alpha, \beta\}, \delta)$ by
+\begin{equation}\label{eq:splice-def}
+  \alpha(i) = \begin{cases}
+    n_0 & \text{if } i = q_* \text{ and } n > n_0, \\
+    \alpha_0(i) & \text{if } i < n_0 \text{ and } (i \neq q_* \text{ or } n = n_0), \\
+    i + 1 & \text{if } n_0 \le i < n - 1, \\
+    \alpha_0(q_*) & \text{if } i = n - 1,
+  \end{cases}
+  \qquad
+  \beta(i) = \begin{cases}
+    \beta_0(i) & \text{if } i < n_0, \\
+    i & \text{if } n_0 \le i < n.
+  \end{cases}
+\end{equation}
+For any base subset $T_0 \subseteq [n_0]$, denote its tail extension by $\widehat{T_0} := T_0 \cup E_n \subseteq [n]$, where $E_n := \{n_0, n_0 + 1, \dots, n - 1\}$.
+
+\begin{lemma}[Universal Cycle-Splicing Lemma]\label{lem:splicing}
+Let $\cA_0 = ([n_0], \{\alpha_0, \beta_0\}, \delta_0)$, $q_* \in [n_0]$, and $n \ge n_0$, and set $\cA_n = \mathrm{Splice}(\cA_0, q_*; n)$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item If $\cA_0$ is strongly connected, then $\cA_n$ is strongly connected.
+  \item If a word $w \in \{\alpha, \beta\}^*$ starting at $u \in [n_0]$ in $\cA_0$ never applies $\alpha_0$ while at state $q_*$, then $\delta_{\cA_n}(u, w) = \delta_0(u, w)$.
+  \item Let $S_0 \subseteq [n_0]$ with $|S_0| \ge 2$ and $d_0 \ge 1$. Suppose that for every word $w \in \{\alpha, \beta\}^*$ with $|w| < d_0$, one has $|\delta_0(S_0, w)| = |S_0|$ and $q_* \in \delta_0(S_0, w)$. Then for every $1 \le a \le n - n_0 + 1$, setting $S := \widehat{S_0}$ and $A := \{q_*\} \cup \{n_0, \dots, n_0 + a - 2\}$, we have $|S| = |S_0| + (n - n_0)$, $|A| = a$, $A \subsetneq S$, and $\tau_{\cA_n}(S, A) \ge d_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), every base transition $u \xrightarrow{\beta_0} \beta_0(u)$ ($u \in [n_0]$) is simulated in $\cA_n$ by $\beta$, while $u \xrightarrow{\alpha_0} \alpha_0(u)$ is simulated by $\alpha$ if $u \neq q_*$ and by $\alpha^{n - n_0 + 1}$ if $u = q_*$. Every tail state $p \in E_n$ reaches $\alpha_0(q_*) \in [n_0]$ via $\alpha^{n - p}$, and gets reached from $q_* \in [n_0]$ via $\alpha^{p - n_0 + 1}$. Part~(ii) follows immediately by induction on $|w|$ because $\delta$ and $\delta_0$ agree on all transitions except $(q_*, \alpha)$ when $n > n_0$.
+
+For~(iii), observe first that $\beta(\widehat{T_0}) = \beta_0(T_0) \cup \beta(E_n) = \beta_0(T_0) \cup E_n = \widehat{\beta_0(T_0)}$ for every $T_0 \subseteq [n_0]$. Second, whenever $q_* \in T_0$, the set $\{q_*\} \cup E_n \subseteq \widehat{T_0}$ maps under $\alpha$ onto $\{\alpha_0(q_*)\} \cup E_n$ (trivially if $n = n_0$, and via $q_* \mapsto n_0 \mapsto \dots \mapsto n - 1 \mapsto \alpha_0(q_*)$ if $n > n_0$), while $\alpha$ agrees with $\alpha_0$ on $T_0 \setminus \{q_*\}$, so
+\[
+  \alpha(\widehat{T_0}) = \alpha_0(T_0 \setminus \{q_*\}) \cup \{\alpha_0(q_*)\} \cup E_n = \alpha_0(T_0) \cup E_n = \widehat{\alpha_0(T_0)}.
+\]
+By induction on $|w| < d_0$, since $q_* \in \delta_0(S_0, u)$ for every proper prefix $u$ of $w$, we obtain $\delta_{\cA_n}(S, w) = \widehat{\delta_0(S_0, w)}$ for all $|w| < d_0$. Thus $|\delta_{\cA_n}(S, w)| = |\delta_0(S_0, w)| + (n - n_0) = |S_0| + (n - n_0) = |S|$ and $A \subseteq \{q_*\} \cup E_n \subseteq \widehat{\delta_0(S_0, w)} = \delta_{\cA_n}(S, w)$ for all $|w| < d_0$.
+\end{proof}
+
+\subsection{Explicit Corank-$2$ Base Witnesses and Synchronizability}
+Define the $6$-state base automaton $\cA^{(6)}_0 = ([6], \{\alpha_0, \beta_0\})$ ($q_* = 3$, $S_0 = \{1, 3, 4, 5\}$) and the $7$-state base automaton $\cA^{(7)}_0 = ([7], \{\alpha_0, \beta_0\})$ ($q_* = 1$, $S_0 = \{0, 1, 3, 4, 5\}$) by the transition tables in Table~\ref{tab:base-witnesses}.
+
+\begin{table}[htb]
+\centering
+\caption{Base binary witnesses $\cA^{(6)}_0$ ($d_0 = 5$, spliced at $q_* = 3$) and $\cA^{(7)}_0$ ($d_0 = 6$, spliced at $q_* = 1$).}\label{tab:base-witnesses}
+\small
+\begin{tabular}{@{}ccccccccccc@{}}
+\toprule
+& \multicolumn{6}{c}{$\cA^{(6)}_0$ ($n_0 = 6, q_* = 3, S_0 = \{1, 3, 4, 5\}$)} & \multicolumn{4}{c}{} \\
+\cmidrule(lr){2-7}
+$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & & & & \\
+$\alpha_0(i)$ & $0$ & $3$ & $3$ & $1$ & $5$ & $4$ & & & & \\
+$\beta_0(i)$  & $1$ & $4$ & $0$ & $3$ & $2$ & $5$ & & & & \\
+\midrule
+& \multicolumn{7}{c}{$\cA^{(7)}_0$ ($n_0 = 7, q_* = 1, S_0 = \{0, 1, 3, 4, 5\}$)} & & & \\
+\cmidrule(lr){2-8}
+$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & & & \\
+$\alpha_0(i)$ & $0$ & $4$ & $3$ & $6$ & $5$ & $1$ & $2$ & & & \\
+$\beta_0(i)$  & $4$ & $1$ & $2$ & $0$ & $5$ & $6$ & $0$ & & & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:corank2}, Theorem~\ref{thm:sharp-families}\textup{(iii)}, and Theorem~\ref{thm:n-le-7}]
+Direct inspection (verified computationally and via \texttt{by decide} in \textsf{Lean~4}) confirms that both $\cA^{(6)}_0$ and $\cA^{(7)}_0$ are strongly connected, that every word $w$ of length $< 5$ in $\cA^{(6)}_0$ satisfies $|\delta_0(\{1, 3, 4, 5\}, w)| = 4$ and $3 \in \delta_0(\{1, 3, 4, 5\}, w)$, and that every word $w$ of length $< 6$ in $\cA^{(7)}_0$ satisfies $|\delta_0(\{0, 1, 3, 4, 5\}, w)| = 5$ and $1 \in \delta_0(\{0, 1, 3, 4, 5\}, w)$. By Lemma~\ref{lem:splicing}(i) and~(iii), $\cA^{(6)}_n := \mathrm{Splice}(\cA^{(6)}_0, 3; n)$ ($n \ge 6$) and $\cA^{(7)}_n := \mathrm{Splice}(\cA^{(7)}_0, 1; n)$ ($n \ge 7$) are strongly connected and satisfy $\tau_{\cA^{(6)}_n}(S, A) \ge 5$ for $|S| = n - 2$, $1 \le |A| \le n - 5$, and $\tau_{\cA^{(7)}_n}(S, A) \ge 6$ for $|S| = n - 2$, $1 \le |A| \le n - 6$. It remains only to check that $\cA^{(7)}_n$ ($n \ge 7$) and $\cA^{(6)}_n$ ($n \ge 6$) are synchronizing:
+
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Synchronizability of $\cA^{(7)}_n$ ($n \ge 7$).} Partition $[n]$ into $O := \{0, 2, 3, 6\}$ and $C := \{1, 4, 5\} \cup E_n$. Under $\alpha$, $O$ is invariant ($\alpha = (0)(2\ 3\ 6)$ on $O$), whereas every state in $C$ reaches $5$ under a power of $\alpha$ ($1 \to 7 \to \dots \to n - 1 \to 4 \to 5$). Given $p, q \in [n]$, if one lies in $C$ and the other in $O$, a power of $\alpha$ brings the $C$-state to $5$ while keeping the $O$-state inside $O \subseteq [7] \setminus \{1\}$. If both lie in $C$, bringing $p$ to $5$ sends $q$ to some $q_1$; if $q_1 = 5$ they have merged, if $q_1 \in [7] \setminus \{1\}$ we are reduced to $([7] \setminus \{1\})^2$, and if $q_1 \in \{1\} \cup E_n$, applying $\beta$ once sends $5 \mapsto 6 \in O$ while fixing $q_1 \in C$, reducing to $O \times C$. Finally, finite inspection on $\cA^{(7)}_0$ confirms that every pair $(u, v) \in ([7] \setminus \{1\})^2$ merges via a word of length at most $9$ that never applies $\alpha_0$ at $q_* = 1$ (the longest being $\beta^2\alpha\beta^3\alpha^2\beta$ for $\{4, 5\}$), which merges $(u, v)$ in $\cA^{(7)}_n$ by Lemma~\ref{lem:splicing}(ii).
+  \item \emph{Synchronizability of $\cA^{(6)}_n$ ($n \ge 6$).} Set $I := \{0, 4, 5\}$ ($\alpha$-invariant: $(0)(4\ 5)$) and $K := \{3\} \cup E_n$ (fixed pointwise by $\beta$, with $3 \to 6 \to \dots \to n - 1 \to 1$ under $\alpha$). If $p, q \in K$ have equal hitting time to $1$ under $\alpha$, they merge at $1$; otherwise advancing the closer one to $1$ leaves one state in $K$ and one outside $K$. For $x \in K$ and $y \notin K$, applying $\beta$ if $y \in \{1, 2\}$ moves $y$ into $I$ while fixing $x \in K$, after which advancing $x$ to $1$ under $\alpha$ keeps $y \in I$, reducing every pair to $([6] \setminus \{3\})^2$. Finite inspection on $\cA^{(6)}_0$ verifies that $\{5, 1\}$ merges safely without applying $\alpha_0$ at $3$ (via $\beta^3\alpha\beta\alpha$), and every pair in $([6] \setminus \{3\})^2$ either merges safely in length $\le 6$ or safely reaches $\{4, 3\}$. From $\{4, 3\}$, let $L = n - 5$: $\alpha^L(3) = 1$, while $\alpha^L(4)$ equals $5$ if $L$ is odd (reaching $\{5, 1\}$) and equals $4$ if $L$ is even, in which case $\{4, 1\} \xrightarrow{\alpha} \{5, 3\} \xrightarrow{\alpha^L} \{5, 1\}$ also reaches $\{5, 1\}$.
+\end{itemize}
+This completes the proof of Theorem~\ref{thm:corank2}. Setting $a = n - 5$ in Theorem~\ref{thm:corank2} gives $|S| = n - 2 = a + 3$ and $\fsc(a + 5, a + 3, a) = \min(5, 6) = 5 = n - a$, which together with Proposition~\ref{prop:funnel}(iii) proves Theorem~\ref{thm:sharp-families}(iii).
+
+For Theorem~\ref{thm:n-le-7}, let $2 \le n \le 7$ and $1 \le a < s \le n$. If $s \in \{n, n - 1, n - 2\}$,~\eqref{eq:n-le-7} holds by Theorem~\ref{thm:corank01} and Theorem~\ref{thm:corank2}. Otherwise $n - s \ge 3$ and $n \le 7$, so $\binom{n - s + 2}{2} \ge \binom{5}{2} = 10 > n - a$ and $s \le 4$, forcing $s - a \in \{1, 2, 3\}$ (with $n = 7 \ge a + 6$ when $s - a = 3$); hence Theorem~\ref{thm:sharp-families} yields $\fsc(n, s, a) = \fsync(n, s, a) = n - a = \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$. Table~\ref{tab:small-n} lists all values for $2 \le n \le 7$.
+\end{proof}
+
+\begin{table}[htb]
+\centering
+\caption{Exact values of $\fsc(n, s, a) = \fsync(n, s, a) = \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ across all $56$ triples $(n, s, a)$ with $2 \le n \le 7$ (entries listed as $(a : \text{value})$ for $1 \le a < s$).}\label{tab:small-n}
+\small
+\begin{tabular}{@{}clllll@{}}
+\toprule
+$n \backslash s$ & $s = 2$ & $s = 3$ & $s = 4$ & $s = 5$ & $s \in \{6, 7\}$ \\
+\midrule
+$2$ & $(1:1)$ & --- & --- & --- & --- \\
+$3$ & $(1:2)$ & $(1:1),(2:1)$ & --- & --- & --- \\
+$4$ & $(1:3)$ & $(1:3),(2:2)$ & $(1..3:1)$ & --- & --- \\
+$5$ & $(1:4)$ & $(1:4),(2:3)$ & $(1:3),(2:3),(3:2)$ & $(1..4:1)$ & --- \\
+$6$ & $(1:5)$ & $(1:5),(2:4)$ & $(1:5),(2:4),(3:3)$ & $(1..3:3),(4:2)$ & $s=6:(1..5:1)$ \\
+$7$ & $(1:6)$ & $(1:6),(2:5)$ & $(1:6),(2:5),(3:4)$ & $(1:6),(2:5),(3:4),(4:3)$ & $s=6:(1..4:3),(5:2)$ \\
+    &         &               &                     &                           & $s=7:(1..6:1)$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification in Lean 4 and Open Directions}\label{sec:formal}
+
+The complete proof development is organized as a modular \textsf{Lean~4} (\texttt{v4.37.1}) package \texttt{AvoidCompress} importing \textsf{Mathlib4} (\texttt{v4.37.1}); Table~\ref{tab:lean-map} records the correspondence between mathematical results and machine-checked declarations. Every theorem in Table~\ref{tab:lean-map} is audited in \texttt{AvoidCompress/AxiomAudit.lean} via \texttt{\#guard\_msgs in \#print axioms}, confirming dependence solely on Lean's foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). In addition, the standalone \textsf{Rust} script \texttt{scripts/verify\_avoid\_compress.rs} exhaustively checks all $65{,}536$ binary $4$-state automata (including non-synchronizing ones) at coranks $0$ and $1$, tests $755$ parametric instances of $\cC_n$, $\cE_{n, a}$, $\cF_{n, s, a}$, $\cA^{(6)}_n$, and $\cA^{(7)}_n$ up to $n = 18$, and verifies all $56$ triples in Table~\ref{tab:small-n}.
+
+\begin{table}[htb]
+\centering
+\caption{Correspondence between manuscript results and \textsf{Lean~4} declarations.}\label{tab:lean-map}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Result & Module & \textsf{Lean~4} Declaration \\
+\midrule
+Lemma~\ref{lem:pair-sync} & \texttt{Basic.lean} & \texttt{isSynchronizing\_iff\_pairsSynchronizable} \\
+Theorem~\ref{thm:upper}(i) & \texttt{SubspaceBound.lean} & \texttt{subspace\_avoid\_or\_compress\_bound} \\
+Theorem~\ref{thm:upper}(i) (sync) & \texttt{SubspaceBound.lean} & \texttt{sync\_avoid\_or\_compress\_subspace\_bound} \\
+Theorem~\ref{thm:frankl} & \texttt{FranklBound.lean} & \texttt{frankl\_skew\_set\_pairs} \\
+Theorem~\ref{thm:upper}(ii)--(iii) & \texttt{FranklBound.lean} & \texttt{sync\_avoid\_or\_compress\_combined\_bound} \\
+Corollary~\ref{cor:pin-frankl} & \texttt{FranklBound.lean} & \texttt{pin\_frankl\_reset\_bound} \\
+Theorem~\ref{thm:corank01} ($\fgen$) & \texttt{HighCorank.lean} & \texttt{corank\_zero\_general\_upper}, \texttt{corank\_one\_general\_upper} \\
+Theorem~\ref{thm:corank01} (exact) & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem2\_corank\_zero\_exact}, \texttt{theorem2\_corank\_one\_exact} \\
+Theorem~\ref{thm:corank2} & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem3\_corank\_two\_exact} \\
+Theorem~\ref{thm:sharp-families}(i)--(iii) & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem4\_gap\_one\_exact}, \texttt{two\_exact}, \texttt{three\_exact} \\
+Theorem~\ref{thm:n-le-7} & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem5\_complete\_classification\_le\_seven} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Open Direction at Corank $3$}
+At coranks $0, 1, 2$, Theorems~\ref{thm:corank01} and~\ref{thm:corank2} show that $\fsc(n, s, a) = \fsync(n, s, a)$ coincides identically with $\min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ for all $n$ and $a$. At corank~$3$ ($s = n - 3$), Frankl's ceiling is $\binom{5}{2} = 10$, which first becomes smaller than $n - 1$ at $n = 12$ (and equals $n - 1$ at $n = 11$). Extensive local-search experiments on $2$- and $3$-letter strongly connected synchronizing automata for $n \in \{10, 11, 12\}$ found corank-$3$ subsets requiring $9$ steps to compress, and pairs $(S, \{q\})$ requiring $8$ steps to avoid or compress, but none reaching $10$. Determining whether $\fsync(n, n - 3, 1)$ stabilizes strictly below $\binom{5}{2} = 10$ for $n \ge 11$---and characterizing the exact boundary curve separating $\fsc(n, s, a) = n - a$ from sub-$(n - a)$ behavior at intermediate coranks---is an inviting problem for future work.
+
+\begin{thebibliography}{99}
+
+\bibitem{Cerny1964}
+J.~\v{C}ern\'y,
+\emph{Pozn\'amka k homog\'ennym experimentom s kone\v{c}n\'ymi automatmi},
+Mat.-Fyz.\ \v{C}asopis Slovensk.\ Akad.\ Vied \textbf{14} (1964), 208--216.
+
+\bibitem{FSV2021}
+V.~V.~Freydin, M.~Szyku{\l}a, and M.~V.~Volkov,
+\emph{Lower bounds on avoiding thresholds},
+in: \emph{Mathematical Foundations of Computer Science 2021 (MFCS 2021)},
+LIPIcs, vol.~202, Schloss Dagstuhl, 2021, Art.~48, 1--17.
+
+\bibitem{Frankl1982}
+P.~Frankl,
+\emph{An extremal problem for two families of sets},
+European J.\ Combin.\ \textbf{3} (1982), no.~2, 125--127.
+
+\bibitem{Kari2001}
+J.~Kari,
+\emph{A counterexample to a conjecture concerning synchronizing words in finite automata},
+Bull.\ Eur.\ Assoc.\ Theor.\ Comput.\ Sci.\ EATCS \textbf{73} (2001), 146.
+
+\bibitem{KariVolkov2021}
+J.~Kari and M.~V.~Volkov,
+\emph{\v{C}ern\'y's conjecture and synchronizing automata},
+in: \emph{Handbook of Automata Theory}, vol.~I, EMS Press, Berlin, 2021, pp.~525--565.
+
+\bibitem{KKS2016}
+A.~Kisielewicz, J.~Kowalski, and M.~Szyku{\l}a,
+\emph{Experiments with synchronizing automata},
+in: \emph{Implementation and Application of Automata (CIAA 2016)},
+Lecture Notes in Comput.\ Sci., vol.~9705, Springer, 2016, pp.~176--188.
+
+\bibitem{Pin1978}
+J.-\'E.~Pin,
+\emph{Sur un cas particulier de la conjecture de Cerny},
+in: \emph{Automata, Languages and Programming (ICALP 1978)},
+Lecture Notes in Comput.\ Sci., vol.~62, Springer, 1978, pp.~345--352.
+
+\bibitem{Pin1983}
+J.-\'E.~Pin,
+\emph{On two combinatorial problems arising from automata theory},
+in: \emph{Proceedings of the International Colloquium on Graph Theory and Combinatorics},
+North-Holland Math.\ Stud., vol.~75, North-Holland, Amsterdam, 1983, pp.~535--548.
+
+\bibitem{Shitov2019}
+Y.~Shitov,
+\emph{An improvement to a recent upper bound for synchronizing words of finite automata},
+J.\ Autom.\ Lang.\ Comb.\ \textbf{24} (2019), no.~2--4, 367--373.
+
+\bibitem{Szykula2018}
+M.~Szyku{\l}a,
+\emph{Improving the upper bound on the length of the shortest reset word},
+in: \emph{35th Symposium on Theoretical Aspects of Computer Science (STACS 2018)},
+LIPIcs, vol.~96, Schloss Dagstuhl, 2018, Art.~56, 1--13.
+
+\bibitem{Szykula2026}
+M.~Szyku{\l}a,
+\emph{Synchronizing automata: Open problems},
+Electron.\ Proc.\ Theor.\ Comput.\ Sci.\ (EPTCS) \textbf{451} (2026), 33--47;
+revised version available at \texttt{arXiv:2608.24245}.
+
+\bibitem{Volkov2008}
+M.~V.~Volkov,
+\emph{Synchronizing automata and the \v{C}ern\'y conjecture},
+in: \emph{Language and Automata Theory and Applications (LATA 2008)},
+Lecture Notes in Comput.\ Sci., vol.~5196, Springer, 2008, pp.~11--27.
+
+\bibitem{Volkov2025}
+M.~V.~Volkov,
+\emph{Synchronizing automata: A live list of open problems},
+preprint (2025), \texttt{arXiv:2508.15655}.
+
+\end{thebibliography}
+
+\end{document}

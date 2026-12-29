@@ -1,0 +1,25 @@
+# Lean 4 / Lake build artifacts
+lean/.lake/
+.lake/
+
+# Rust binaries and debug symbols
+*.exe
+*.pdb
+*.dSYM/
+target/
+
+# LaTeX build outputs
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.out
+*.pdf
+*.synctex.gz
+*.toc
+
+# OS / editor scratch files
+.DS_Store
+Thumbs.db

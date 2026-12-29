@@ -1,0 +1,10 @@
+module
+
+public import AvoidCompress.Basic
+public import AvoidCompress.SubspaceBound
+public import AvoidCompress.FranklBound
+public import AvoidCompress.HighCorank
+public import AvoidCompress.ExtremalFamilies
+public import AvoidCompress.FunnelFamily
+public import AvoidCompress.CorankTwoAndClassification
+public import AvoidCompress.AxiomAudit
