@@ -4,7 +4,6 @@
 \usepackage[utf8]{inputenc}
 \usepackage[margin=1.05in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
-\emergencystretch=1em
 \usepackage{booktabs}
 \usepackage{enumitem}
 \usepackage{tikz}
@@ -47,6 +46,7 @@
 \keywords{Synchronizing automata, \v{C}ern\'y conjecture, avoiding words, compressing words, avoid-or-compress threshold, Frankl skew set-pair theorem, Lean 4 formal verification}
 
 \begin{document}
+\emergencystretch=1.5em
 
 \begin{abstract}
 Let $\cA = (Q, \Sigma, \delta)$ be an $n$-state deterministic finite complete semiautomaton, and let $\varnothing \neq A \subsetneq S \subseteq Q$. A word $w \in \Sigma^*$ \emph{avoids $A$ or compresses $S$} if either $A \nsubseteq \delta(S, w)$ or $|\delta(S, w)| < |S|$. By a linear-algebraic lemma of Szyku{\l}a (2018), whenever at least one state of $A$ is avoidable from $Q$, there exists an avoid-or-compress word of length at most $n - |A|$; iteratively applying this bound yields the best known quadratic upper bounds on state-avoiding thresholds and underpins recent improvements to the cubic reset-threshold coefficient. In his 2026 survey on open problems in synchronizing automata (\emph{EPTCS}~451, Open Problem~4), Szyku{\l}a observed that sharpness of $n - |A|$ in strongly connected synchronizing automata was known only for the single case $(|S|, |A|) = (2, 1)$, whereas subsets of bounded corank $|S| = n - \mathcal{O}(1)$ compress strictly faster, and asked for the tight avoid-or-compress upper bounds as a function of $(|S|, |A|)$.
@@ -555,7 +555,7 @@ Because $n \ge a + 6$, $a + 4 < n - 1 < n$, so all $k + 4$ sets $T_0, \dots, T_{
 To establish the matching binary strongly connected synchronizing lower bounds for Theorem~\ref{thm:corank2} (corank~$2$), Theorem~\ref{thm:corank3} (corank~$3$), and Theorem~\ref{thm:n-le-9} (all $120$ triples for $2 \le n \le 9$), we introduce universal cycle-splicing together with a uniform cycle-exit synchronizability criterion.
 
 \subsection{Universal Cycle-Splicing and Cycle-Exit Synchronizability}
-Let $\cA_0 = ([n_0], \{\alpha_0, \beta_0\}, \delta_0)$ be a binary base automaton and fix a splice state $q_* \in [n_0]$. For each integer $n \ge n_0$, define the \emph{cycle-spliced automaton} $\cA_n = \mathrm{Splice}(\cA_0, q_*; n)$ on $[n]$ over $\{\alpha, \beta\}$ by
+Let $\cA_0 = ([n_0], \{\alpha_0, \beta_0\}, \delta_0)$ be a binary base automaton and fix a splice state $q_* \in [n_0]$. For each integer $n \ge n_0$, we define the \emph{cycle-spliced} $n$-state binary automaton $\cA_n := \mathrm{Splice}(\cA_0, q_*; n)$ by
 \begin{equation}\label{eq:splice-def}
   \alpha(i) = \begin{cases}
     n_0 & \text{if } i = q_* \text{ and } n > n_0, \\
@@ -704,7 +704,7 @@ $9$ & $(1:8)$ & $(1:8),(2:7)$ & $(1:8),(2:7),(3:6)$ & $(1:8),(2:7),$ & $(1:8),(2
 
 \section{Formal Verification in Lean 4 and Open Directions}\label{sec:formal}
 
-The complete proof development is organized as a modular \textsf{Lean~4} (\texttt{v4.37.1}) package \texttt{AvoidCompress} importing \textsf{Mathlib4} (\texttt{v4.37.1}), comprising $5{,}906$ lines of code and $256$ machine-checked theorems across $11$ source files (\texttt{AvoidCompress.lean}: $12$ lines, plus $10$ modules under \texttt{AvoidCompress/}: \texttt{Basic.lean}: $231$, \texttt{SubspaceBound.lean}: $408$, \texttt{FranklBound.lean}: $407$, \texttt{HighCorank.lean}: $565$, \texttt{Extremal\allowbreak Families.lean}: $841$, \texttt{FunnelFamily.lean}: $658$, \texttt{CorankTwo\allowbreak And\allowbreak Classification.lean}: $1{,}086$, \texttt{CorankThree.lean}: $752$, \texttt{Extremal\allowbreak Functions.lean}: $629$, and \texttt{AxiomAudit.lean}: $317$). In particular, \texttt{Extremal\allowbreak Functions.lean} defines the exact $\N$-valued threshold functions $\tau_{\cA}(S, A)$ (\texttt{Semiautomaton.\allowbreak tau}) and $\rt(\cA)$ (\texttt{Semiautomaton.\allowbreak resetThreshold}) via \texttt{Nat.find}, defines $\fsc, \fsync, \fgen \colon \N \to \N \to \N \to \N$ via \texttt{sSup} on \texttt{Set~$\N$}, proves universe-polymorphic universality over arbitrary finite state types and arbitrary (possibly infinite) alphabets by quotienting letters onto realized transition maps in $\mathrm{Fin}\,n \to \mathrm{Fin}\,n$ (\texttt{tau\_le\_fGen}, \texttt{tau\_le\_fSync}, \texttt{tau\_le\_fSc2}), and establishes Theorems~\ref{thm:upper}--\ref{thm:n-le-9} and Corollary~\ref{cor:pin-frankl} as literal integer-function equalities and inequalities.
+The complete proof development is organized as a modular \textsf{Lean~4} (\texttt{v4.37.1}) package \texttt{Avoid\allowbreak Compress} importing \textsf{Mathlib4} (\texttt{v4.37.1}), comprising $5{,}906$ lines of code and $256$ machine-checked theorems across $11$ source files (\texttt{Avoid\allowbreak Compress.lean}: $12$ lines, plus $10$ modules under \texttt{Avoid\allowbreak Compress/}: \texttt{Basic.lean}: $231$, \texttt{Subspace\allowbreak Bound.lean}: $408$, \texttt{Frankl\allowbreak Bound.lean}: $407$, \texttt{High\allowbreak Corank.lean}: $565$, \texttt{Extremal\allowbreak Families.lean}: $841$, \texttt{Funnel\allowbreak Family.lean}: $658$, \texttt{CorankTwo\allowbreak And\allowbreak Classification.lean}: $1{,}086$, \texttt{Corank\allowbreak Three.lean}: $752$, \texttt{Extremal\allowbreak Functions.lean}: $629$, and \texttt{Axiom\allowbreak Audit.lean}: $317$). In particular, \texttt{Extremal\allowbreak Functions.lean} defines the exact $\N$-valued threshold functions $\tau_{\cA}(S, A)$ (\texttt{Semiautomaton.\allowbreak tau}) and $\rt(\cA)$ (\texttt{Semiautomaton.\allowbreak resetThreshold}) via \texttt{Nat.find}, defines $\fsc, \fsync, \fgen \colon \N \to \N \to \N \to \N$ via \texttt{sSup} on \texttt{Set~$\N$}, proves universe-polymorphic universality over arbitrary finite state types and arbitrary (possibly infinite) alphabets by quotienting letters onto realized transition maps in $\mathrm{Fin}\,n \to \mathrm{Fin}\,n$ (\texttt{tau\_le\_\allowbreak fGen}, \texttt{tau\_le\_\allowbreak fSync}, \texttt{tau\_le\_\allowbreak fSc2}), and establishes Theorems~\ref{thm:upper}--\ref{thm:n-le-9} and Corollary~\ref{cor:pin-frankl} as literal integer-function equalities and inequalities.
 
 Table~\ref{tab:lean-map} records the correspondence between every numbered result in this paper and its machine-checked declarations. All $62$ audited declarations in \texttt{AvoidCompress/\allowbreak AxiomAudit.lean} are verified via \texttt{\#guard\_msgs} and \texttt{\#print axioms} to depend solely on Lean's standard foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), with zero \texttt{sorry}s, zero custom axioms, and zero \texttt{native\_decide}. In addition, the standalone $748$-line \textsf{Rust} verification suite (\texttt{scripts/\allowbreak verify\_\allowbreak avoid\_\allowbreak compress.rs}) exhaustively audits all $65{,}536$ binary $4$-state automata (including non-synchronizing ones) across coranks $0, 1, 2$, checks $108{,}885$ non-synchronizing corank-$2$ pairs at $n \in \{8, 9\}$, tests $860$ parametric instances of $\cC_n$, $\cE_{n, a}$, $\cF_{n, s, a}$, and $\cA^{(m)}_n$ ($m \in \{6, 7, 8, 9, 10\}$) up to $n = 18$, and verifies all $120$ triples in Table~\ref{tab:small-n}.
 
@@ -712,30 +712,33 @@ Table~\ref{tab:lean-map} records the correspondence between every numbered resul
 \centering
 \caption{Correspondence between numbered manuscript results and audited \textsf{Lean~4} declarations.}\label{tab:lean-map}
 \scriptsize
-\setlength{\tabcolsep}{4.5pt}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lll@{}}
 \toprule
 Result & Module & \textsf{Lean~4} Declaration(s) \\
 \midrule
 Lemma~\ref{lem:pair-sync} & \texttt{Basic.lean} & \texttt{isSynchronizing\_iff\_pairsSynchronizable} \\
-Prop.~\ref{prop:sc-sync-avoidable}(i)--(ii) & \texttt{Basic.lean} & \texttt{IsSynchronizing.isCompressible}, \texttt{isAvoidable\_of\_sc\_sync} \\
-Lemma~\ref{lem:push-props}(i)--(iii) & \texttt{SubspaceBound.lean} & \texttt{sum\_pushWord}, \texttt{pushLetter\_indVec\_of\_no\_compress}, \\
-                                     &                             & \texttt{pushWord\_eq\_zero\_of\_notMem\_evalSet} \\
+Prop.~\ref{prop:sc-sync-avoidable}(i)--(ii) & \texttt{Basic.lean} & \texttt{IsSynchronizing.isCompressible}, \\
+                                            &                     & \texttt{isAvoidable\_of\_sc\_sync} \\
+Lemma~\ref{lem:push-props}(i)--(iii) & \texttt{SubspaceBound.lean} & \texttt{sum\_pushWord}, \texttt{pushWord\_eq\_zero\_of\_notMem\_evalSet}, \\
+                                     &                             & \texttt{pushLetter\_indVec\_of\_no\_compress} \\
 Theorem~\ref{thm:upper}(i) & \texttt{SubspaceBound.lean} & \texttt{subspace\_avoid\_or\_compress\_bound}, \\
                            &                             & \texttt{sync\_avoid\_or\_compress\_subspace\_bound} \\
 Theorem~\ref{thm:frankl} & \texttt{FranklBound.lean} & \texttt{frankl\_skew\_set\_pairs} \\
 Theorem~\ref{thm:upper}(ii)--(iii) & \texttt{FranklBound.lean} & \texttt{subset\_compress\_frankl\_bound}, \\
                                    &                           & \texttt{sync\_avoid\_or\_compress\_combined\_bound} \\
-Theorem~\ref{thm:upper} ($\fgen,\fsync$) & \texttt{ExtremalFunctions.lean} & \texttt{fGen\_le\_sub}, \texttt{fSync\_le\_min\_frankl}, \texttt{fSc2\_le\_fSync} \\
+Theorem~\ref{thm:upper} ($\fgen,\fsync$) & \texttt{ExtremalFunctions.lean} & \texttt{fGen\_le\_sub}, \texttt{fSync\_le\_min\_frankl}, \\
+                                         &                                 & \texttt{fSc2\_le\_fSync}, \texttt{fSc2\_le\_fGen} \\
 Corollary~\ref{cor:pin-frankl} ($\rt$) & \texttt{FranklBound.lean}, & \texttt{pin\_frankl\_reset\_bound}, \\
                                        & \texttt{ExtremalFunctions.lean} & \texttt{resetThreshold\_le\_pin\_frankl} \\
 Lemmas~\ref{lem:colliding-pair},~\ref{lem:four-transversals} & \texttt{HighCorank.lean} & \texttt{colliding\_pair\_of\_card\_image\_pred}, \\
                                                              &                          & \texttt{exists\_four\_transversals\_of\_card\_image\_sub\_two} \\
 Prop.~\ref{prop:incomp-corank2}, Cor.~\ref{cor:corank2-gen-upper} & \texttt{HighCorank.lean} & \texttt{incompressible\_corank\_two\_avoid\_le\_three}, \\
                                                                   &                          & \texttt{corank\_two\_general\_upper} \\
-Proposition~\ref{prop:cycle-latch} & \texttt{ExtremalFamilies.lean} & \texttt{cycleLatchAut\_stronglyConnected}, \texttt{cycleLatchAut\_lower}, \\
-                                   &                                & \texttt{cycleLatchAut\_synchronizing} \\
-Proposition~\ref{prop:funnel}(i)--(iii) & \texttt{FunnelFamily.lean} & \texttt{funnelAut\_stronglyConnected}, \texttt{funnelAut\_synchronizing}, \\
+Proposition~\ref{prop:cycle-latch} & \texttt{ExtremalFamilies.lean} & \texttt{cycleLatchAut\_stronglyConnected}, \\
+                                   &                                & \texttt{cycleLatchAut\_synchronizing}, \texttt{cycleLatchAut\_lower} \\
+Proposition~\ref{prop:funnel}(i)--(iii) & \texttt{FunnelFamily.lean} & \texttt{funnelAut\_stronglyConnected}, \\
+                                        &                            & \texttt{funnelAut\_synchronizing}, \\
                                         &                            & \texttt{funnelAut\_gap\_two\_lower}, \texttt{funnelAut\_gap\_three\_lower} \\
 Lemma~\ref{lem:splicing}(i)--(iii) & \texttt{CorankTwoAndClassification.lean} & \texttt{splicedFromNat\_stronglyConnected}, \\
                                    &                                          & \texttt{splicedFromNat\_eval\_of\_safeBaseRun}, \\
