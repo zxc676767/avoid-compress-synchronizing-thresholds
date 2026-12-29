@@ -1197,6 +1197,64 @@ theorem theorem5_complete_classification_le_seven {n s a : ℕ}
             rw [hd3]
             exact theorem4_gap_three_exact (by omega) ha1 (by omega)
 
+/-! ## Universal Thresholds Across General, Synchronizing, and Binary SC+Sync Automata -/
+
+/-- `IsTightUniversalAvoidCompressThreshold n s a B` asserts `f_{sc,2}(n,s,a) = f_{sync}(n,s,a) =
+f_{gen}(n,s,a) = B`: `B` is simultaneously a universal upper bound for ALL general `n`-state
+automata satisfying `HasAvoidableState A`, a universal upper bound for ALL synchronizing `n`-state
+automata, and tightly attained on an explicit 2-letter strongly connected synchronizing `n`-state
+automaton. -/
+def IsTightUniversalAvoidCompressThreshold (n s a B : ℕ) : Prop :=
+  (∀ (Sigma : Type) (M : Semiautomaton (Fin n) Sigma),
+    ∀ S A : Finset (Fin n), S.card = s → A.card = a → A.Nonempty → A ⊂ S →
+      M.HasAvoidableState A →
+      ∃ w : List Sigma, w.length ≤ B ∧ M.AvoidsOrCompresses S A w) ∧
+  IsTightAvoidCompressThreshold n s a B
+
+/-- Any triple attaining the subspace bound `n - a` in `IsTightAvoidCompressThreshold`
+automatically satisfies `IsTightUniversalAvoidCompressThreshold` (`f_{gen} = f_{sync} = f_{sc,2}`). -/
+theorem universal_of_tight_subspace {n s a : ℕ}
+    (ht : IsTightAvoidCompressThreshold n s a (n - a)) :
+    IsTightUniversalAvoidCompressThreshold n s a (n - a) := by
+  refine ⟨?_, ht⟩
+  intro Sigma M S A _ hAc hAne hAS hav
+  rcases M.subspace_avoid_or_compress_bound hAne hAS hav with ⟨w, hlen, hw⟩
+  rw [Fintype.card_fin, hAc] at hlen
+  exact ⟨w, hlen, hw⟩
+
+/-- **Theorem 2(i) (Universal Corank-0 Threshold Without Synchronizability)**:
+`f_{sc,2}(n, n, a) = f_{sync}(n, n, a) = f_{gen}(n, n, a) = 1`. -/
+theorem theorem2_corank_zero_universal_exact {n a : ℕ} (hn : 2 ≤ n) (ha1 : 1 ≤ a) (han : a < n) :
+    IsTightUniversalAvoidCompressThreshold n n a 1 := by
+  refine ⟨?_, theorem2_corank_zero_exact hn ha1 han⟩
+  intro Sigma M S A hSc _ _ _ hav
+  exact M.corank_zero_general_upper (by rw [Fintype.card_fin]; exact hSc) hav
+
+/-- **Theorem 2(ii) (Universal Corank-1 Threshold Without Synchronizability)**:
+`f_{sc,2}(n, n - 1, a) = f_{sync}(n, n - 1, a) = f_{gen}(n, n - 1, a) = min (n - a) 3`. -/
+theorem theorem2_corank_one_universal_exact {n a : ℕ}
+    (hn : 3 ≤ n) (ha1 : 1 ≤ a) (ha_ub : a ≤ n - 2) :
+    IsTightUniversalAvoidCompressThreshold n (n - 1) a (min (n - a) 3) := by
+  refine ⟨?_, theorem2_corank_one_exact hn ha1 ha_ub⟩
+  intro Sigma M S A hSc hAc hAne hAS hav
+  rcases M.corank_one_general_upper (by rw [Fintype.card_fin]; exact hn) hAne hAS
+    (by rw [Fintype.card_fin]; exact hSc) hav with ⟨w, hlen, hw⟩
+  rw [Fintype.card_fin, hAc] at hlen
+  exact ⟨w, hlen, hw⟩
+
+/-- **Theorem 3 (Universal Corank-2 Threshold Without Synchronizability)**:
+For ALL `n ≥ 4` and ALL `1 ≤ a ≤ n - 3`, synchronizability is unnecessary at Corank 2 as well:
+`f_{sc,2}(n, n - 2, a) = f_{sync}(n, n - 2, a) = f_{gen}(n, n - 2, a) = min (n - a) 6`. -/
+theorem theorem3_corank_two_universal_exact {n a : ℕ}
+    (hn : 4 ≤ n) (ha1 : 1 ≤ a) (ha_ub : a ≤ n - 3) :
+    IsTightUniversalAvoidCompressThreshold n (n - 2) a (min (n - a) 6) := by
+  refine ⟨?_, theorem3_corank_two_exact hn ha1 ha_ub⟩
+  intro Sigma M S A hSc hAc hAne hAS hav
+  rcases M.corank_two_general_upper (by rw [Fintype.card_fin]; exact hn) hAne hAS
+    (by rw [Fintype.card_fin]; exact hSc) hav with ⟨w, hlen, hw⟩
+  rw [Fintype.card_fin, hAc] at hlen
+  exact ⟨w, hlen, hw⟩
+
 end AvoidCompress
 
 end

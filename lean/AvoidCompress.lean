@@ -7,4 +7,5 @@ public import AvoidCompress.HighCorank
 public import AvoidCompress.ExtremalFamilies
 public import AvoidCompress.FunnelFamily
 public import AvoidCompress.CorankTwoAndClassification
+public import AvoidCompress.CorankThree
 public import AvoidCompress.AxiomAudit

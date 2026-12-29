@@ -2,6 +2,7 @@
 
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
+\usepackage[margin=1.05in]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{enumitem}
@@ -9,12 +10,6 @@
 \usetikzlibrary{automata,positioning,arrows.meta}
 \usepackage{xcolor}
 \usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=teal!60!black,urlcolor=blue!60!black]{hyperref}
-
-\setlength{\textwidth}{6.2in}
-\setlength{\oddsidemargin}{0.15in}
-\setlength{\evensidemargin}{0.15in}
-\setlength{\topmargin}{-0.1in}
-\setlength{\textheight}{8.7in}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -43,8 +38,9 @@
 
 \title[Tight Avoid-or-Compress Thresholds in Finite and Synchronizing Automata]{Tight Avoid-or-Compress Thresholds in Finite and Synchronizing Automata}
 
-\author{Formalized Automata Research}
-\date{December 2026}
+% Replace with full legal name and affiliation prior to submission
+\author{zxc676767}
+\date{December 30, 2026}
 
 \subjclass[2020]{Primary 68Q45; Secondary 20M35, 05D05, 68Q70}
 \keywords{Synchronizing automata, \v{C}ern\'y conjecture, avoiding words, compressing words, avoid-or-compress threshold, Frankl skew set-pair theorem, Lean 4 formal verification}
@@ -54,7 +50,7 @@
 \begin{abstract}
 Let $\cA = (Q, \Sigma, \delta)$ be an $n$-state deterministic finite complete semiautomaton, and let $\varnothing \neq A \subsetneq S \subseteq Q$. A word $w \in \Sigma^*$ \emph{avoids $A$ or compresses $S$} if either $A \nsubseteq \delta(S, w)$ or $|\delta(S, w)| < |S|$. By a linear-algebraic lemma of Szyku{\l}a (2018), whenever at least one state of $A$ is avoidable from $Q$, there exists an avoid-or-compress word of length at most $n - |A|$; iteratively applying this bound yields the best known quadratic upper bounds on state-avoiding thresholds and underpins recent improvements to the cubic reset-threshold coefficient. In his 2026 survey on open problems in synchronizing automata (\emph{EPTCS}~451, Open Problem~4), Szyku{\l}a observed that sharpness of $n - |A|$ in strongly connected synchronizing automata was known only for the single case $(|S|, |A|) = (2, 1)$, whereas subsets of bounded corank $|S| = n - \mathcal{O}(1)$ compress strictly faster, and asked for the tight avoid-or-compress upper bounds as a function of $(|S|, |A|)$.
 
-We resolve this problem across all bounded-corank and bounded-gap regimes and establish a complete classification for $n \le 7$. First, we combine row-pushforward subspace stabilization with an elementary bivariate-polynomial proof of Frankl's skew set-pair theorem to establish the universal synchronizing bound $\fsync(n, s, a) \le \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$, recovering the Pin--Frankl reset bound $\binom{n + 1}{3} = (n^3 - n)/6$ as a corollary. Second, at corank~$0$ ($s = n$) and corank~$1$ ($s = n - 1$), we determine the exact thresholds across \emph{all} three automaton classes simultaneously---even without synchronizability or strong connectivity---proving $\fsc(n, n, a) = \fsync(n, n, a) = \fgen(n, n, a) = 1$ and $\fsc(n, n - 1, a) = \fsync(n, n - 1, a) = \fgen(n, n - 1, a) = \min(n - a, 3)$. Third, via a general cycle-splicing theorem at fixed points of a secondary letter, we determine the exact corank-$2$ threshold $\fsc(n, n - 2, a) = \fsync(n, n - 2, a) = \min(n - a, 6)$ for all $n \ge 4$ and $1 \le a \le n - 3$. Fourth, we construct two closed-form binary strongly connected synchronizing extremal families---the \emph{cycle-latch automata} $\cE_{n, a}$ and the \emph{funnel automata} $\cF_{n, s, a}$---proving that the full subspace bound $n - a$ is attained for $(s, a) = (a + 1, a)$ across all $n \ge 3$, for $(s, a) = (a + 2, a)$ across all $n \ge 4$, and for $(s, a) = (a + 3, a)$ across all $n \ge a + 5$. Synthesizing these results yields $\fsc(n, s, a) = \fsync(n, s, a) = \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ for all $56$ parameter triples with $2 \le n \le 7$. Every theorem and extremal construction in this paper has been machine-checked with zero \texttt{sorry}s and zero custom axioms in \textsf{Lean~4} + \textsf{Mathlib4}.
+We resolve this problem across all bounded-corank and bounded-gap regimes and establish a complete exact classification for $n \le 9$. First, we combine row-pushforward subspace stabilization with an elementary bivariate-polynomial proof of Frankl's skew set-pair theorem to establish the universal synchronizing bound $\fsync(n, s, a) \le \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$, recovering the Pin--Frankl reset bound $\binom{n + 1}{3} = (n^3 - n)/6$ as a corollary. Second, at corank~$0$ ($s = n$), corank~$1$ ($s = n - 1$), and corank~$2$ ($s = n - 2$), we determine the exact thresholds across \emph{all} three automaton classes simultaneously---even without synchronizability or strong connectivity---proving $\fsc(n, n, a) = \fsync(n, n, a) = \fgen(n, n, a) = 1$, $\fsc(n, n - 1, a) = \fsync(n, n - 1, a) = \fgen(n, n - 1, a) = \min(n - a, 3)$, and $\fsc(n, n - 2, a) = \fsync(n, n - 2, a) = \fgen(n, n - 2, a) = \min(n - a, 6)$; at corank~$2$, we prove a sharp four-transversal dichotomy showing that incompressible corank-$2$ subsets avoid $A$ in length at most $3$ while cycle-spliced binary strongly connected synchronizing families attain $\min(n - a, 6)$. Third, we construct two closed-form binary strongly connected synchronizing families---the \emph{cycle-latch automata} $\cE_{n, a}$ and the \emph{funnel automata} $\cF_{n, s, a}$---attaining $n - a$ for $s - a \in \{1, 2, 3\}$. Fourth, extending cycle-splicing via a generic cycle-exit synchronizability criterion resolves corank~$3$ ($s = n - 3$) exactly for $4 \le n - a \le 9$, narrows $n - a \ge 10$ to $\{9, 10\}$, and yields $\fsc(n, s, a) = \fsync(n, s, a) = \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ across all $120$ parameter triples with $2 \le n \le 9$. Every theorem and extremal construction in this paper has been machine-checked with zero \texttt{sorry}s and zero custom axioms in \textsf{Lean~4} + \textsf{Mathlib4}.
 \end{abstract}
 
 \maketitle
@@ -140,12 +136,12 @@ Our second theorem determines the exact avoid-or-compress thresholds at corank~$
 \end{enumerate}
 \end{theorem}
 
-Our third theorem resolves corank~$2$ ($s = n - 2$) completely across all $n \ge 4$ and all $1 \le a \le n - 3$. Here $\binom{n - s + 2}{2} = \binom{4}{2} = 6$, and we develop a general \emph{cycle-splicing} operation at fixed points of a secondary letter to lift finite base witnesses on $6$ and $7$ states to infinite binary strongly connected synchronizing families achieving thresholds $5$ and $6$ for arbitrarily large $n$ and $|A|$.
+A natural question raised by Theorem~\ref{thm:corank01} is whether dropping synchronizability allows $\fgen(n, n - 2, a)$ to exceed the Frankl ceiling $\binom{4}{2} = 6$ at corank~$2$ ($s = n - 2$) via incompressible subsets in non-synchronizing automata. Our third theorem resolves corank~$2$ across \emph{all three} automaton classes simultaneously, proving that synchronizability remains unnecessary at corank~$2$ as well: whereas compressible corank-$2$ subsets obey Frankl's bound $6$, every \emph{incompressible} corank-$2$ subset in an arbitrary automaton with an avoidable target state admits an avoiding word of length at most $3$ (Proposition~\ref{prop:incomp-corank2}). Together with a general \emph{cycle-splicing} construction lifting $6$- and $7$-state base witnesses to infinite binary strongly connected synchronizing families, this yields universal equality at corank~$2$.
 
-\begin{theorem}[Exact Thresholds at Corank $2$]\label{thm:corank2}
+\begin{theorem}[Exact Thresholds at Corank $2$ Without Synchronizability]\label{thm:corank2}
 For every $n \ge 4$ and every $1 \le a \le n - 3$,
 \begin{equation}\label{eq:corank2}
-  \fsc(n, n - 2, a) = \fsync(n, n - 2, a) = \min(n - a,\ 6).
+  \fsc(n, n - 2, a) = \fsync(n, n - 2, a) = \fgen(n, n - 2, a) = \min(n - a,\ 6).
 \end{equation}
 \end{theorem}
 
@@ -172,17 +168,33 @@ Our fourth theorem directly answers the tightness question motivating Open Probl
 \end{enumerate}
 \end{theorem}
 
-Finally, combining Theorems~\ref{thm:upper}--\ref{thm:sharp-families} yields a complete closed-form determination of $\fsc(n, s, a)$ and $\fsync(n, s, a)$ across all $56$ valid parameter triples for $2 \le n \le 7$.
+Our fifth theorem pushes universal cycle-splicing to corank~$3$ ($s = n - 3$, where Frankl's ceiling is $\binom{5}{2} = 10$) via a uniform cycle-exit synchronizability criterion lifting $8$-, $9$-, and $10$-state base witnesses to infinite binary strongly connected synchronizing families across all $n$.
 
-\begin{theorem}[Complete Exact Classification for $2 \le n \le 7$]\label{thm:n-le-7}
-For every $2 \le n \le 7$ and every $1 \le a < s \le n$ \textup{(}all $56$ parameter triples\textup{)},
-\begin{equation}\label{eq:n-le-7}
+\begin{theorem}[Corank-$3$ Exact Regime and Asymptotic Sandwich]\label{thm:corank3}
+Let $n \ge 5$ and $1 \le a \le n - 4$.
+\begin{enumerate}[label=\textup{(\roman*)},nosep]
+  \item Whenever $4 \le n - a \le 9$,
+  \[
+    \fsc(n, n - 3, a) = \fsync(n, n - 3, a) = \fgen(n, n - 3, a) = n - a.
+  \]
+  \item Whenever $n - a \ge 10$ \textup{(}i.e., $n \ge 11$ and $1 \le a \le n - 10$\textup{)},
+  \[
+    9 \le \fsc(n, n - 3, a) \le \fsync(n, n - 3, a) \le 10.
+  \]
+\end{enumerate}
+\end{theorem}
+
+Finally, synthesizing Theorems~\ref{thm:upper}--\ref{thm:corank3} together with a $9$-state binary witness at $(n, s, a) = (9, 5, 1)$ yields a complete closed-form determination of $\fsc(n, s, a)$ and $\fsync(n, s, a)$ across all $120$ valid parameter triples for $2 \le n \le 9$ (subsuming all $56$ triples for $n \le 7$ and all $84$ triples for $n \le 8$).
+
+\begin{theorem}[Complete Exact Classification for $2 \le n \le 9$]\label{thm:n-le-9}
+For every $2 \le n \le 9$ and every $1 \le a < s \le n$ \textup{(}all $120$ parameter triples\textup{)},
+\begin{equation}\label{eq:n-le-9}
   \fsc(n, s, a) = \fsync(n, s, a) = \min\!\left(n - a,\ \binom{n - s + 2}{2}\right).
 \end{equation}
 \end{theorem}
 
 \subsection{Formal Verification and Organization}
-All definitions, lemmas, extremal constructions, and main theorems (Theorems~\ref{thm:upper}--\ref{thm:n-le-7} and Corollary~\ref{cor:pin-frankl}) have been formalized in \textsf{Lean~4} (\texttt{v4.37.1}) atop \textsf{Mathlib4} with zero \texttt{sorry}s, zero \texttt{admit}s, and zero custom axioms, accompanied by an independent zero-dependency \textsf{Rust} verification suite. Section~\ref{sec:prelim} sets up basic notation and \v{C}ern\'y's pair criterion. Section~\ref{sec:upper} proves Theorem~\ref{thm:upper} and Corollary~\ref{cor:pin-frankl}. Section~\ref{sec:corank01} proves Theorem~\ref{thm:corank01}. Section~\ref{sec:families} introduces the cycle-latch and funnel automaton families and establishes Theorem~\ref{thm:sharp-families}(i)--(ii) and the $n \ge a + 6$ regime of Theorem~\ref{thm:sharp-families}(iii). Section~\ref{sec:splicing} develops universal cycle-splicing and proves Theorem~\ref{thm:corank2}, the remaining $n = a + 5$ case of Theorem~\ref{thm:sharp-families}(iii), and Theorem~\ref{thm:n-le-7}. Section~\ref{sec:formal} summarizes the \textsf{Lean~4} formalization and discusses corank~$3$ ($s = n - 3$) for $n \ge 11$.
+All definitions, lemmas, extremal constructions, and main theorems (Theorems~\ref{thm:upper}--\ref{thm:n-le-9} and Corollary~\ref{cor:pin-frankl}) have been formalized in \textsf{Lean~4} (\texttt{v4.37.1}) atop \textsf{Mathlib4} with zero \texttt{sorry}s, zero \texttt{admit}s, and zero custom axioms, accompanied by an independent zero-dependency \textsf{Rust} verification suite. Section~\ref{sec:prelim} sets up basic notation and \v{C}ern\'y's pair criterion. Section~\ref{sec:upper} proves Theorem~\ref{thm:upper} and Corollary~\ref{cor:pin-frankl}. Section~\ref{sec:corank01} proves Theorem~\ref{thm:corank01} and establishes the general non-synchronizing corank-$2$ upper bound $\fgen(n, n - 2, a) \le \min(n - a, 6)$ via the incompressible four-transversal dichotomy. Section~\ref{sec:families} introduces the cycle-latch and funnel automaton families and establishes Theorem~\ref{thm:sharp-families}(i)--(ii) and the $n \ge a + 6$ regime of Theorem~\ref{thm:sharp-families}(iii). Section~\ref{sec:splicing} develops universal cycle-splicing and proves Theorem~\ref{thm:corank2}, the remaining $n = a + 5$ case of Theorem~\ref{thm:sharp-families}(iii), Theorem~\ref{thm:corank3}, and Theorem~\ref{thm:n-le-9}. Section~\ref{sec:formal} summarizes the \textsf{Lean~4} formalization and discusses the $\{9, 10\}$ boundary at corank~$3$ for $n \ge 11$.
 
 \section{Preliminaries}\label{sec:prelim}
 
@@ -317,9 +329,9 @@ For~(iii), if $\cA$ is synchronizing and $\varnothing \neq A \subsetneq S \subse
 Finally, for Corollary~\ref{cor:pin-frankl}, starting from $T_0 = Q$ ($|T_0| = n$), as long as $|T_r| \ge 2$, part~(ii) produces a word $u_r$ of length at most $\binom{n - |T_r| + 2}{2}$ with $|T_{r + 1}| < |T_r|$, where $T_{r + 1} = \delta(T_r, u_r)$. Because the visited cardinalities $|T_0| > |T_1| > \dots$ form a strictly decreasing sequence of integers in $\{2, 3, \dots, n\}$, their coranks $k_r = n - |T_r|$ form a subset of $\{0, 1, \dots, n - 2\}$, giving total length at most $\sum_{k = 0}^{n - 2} \binom{k + 2}{2} = \binom{n + 1}{3} = (n^3 - n)/6$.
 \end{proof}
 
-\section{Exact Thresholds at Corank $0$ and Corank $1$: Proof of Theorem~\ref{thm:corank01}}\label{sec:corank01}
+\section{General Upper Bounds Without Synchronizability at Coranks $0$, $1$, and $2$}\label{sec:corank01}
 
-A striking feature of coranks $0$ and $1$ is that the upper bounds $1$ and $\min(n - a, 3)$ hold across \emph{all} automata satisfying Lemma~\ref{lem:szykula}'s avoidability hypothesis, without assuming synchronizability.
+A striking feature of coranks $0$, $1$, and $2$ is that the synchronizing caps $1$, $\min(n - a, 3)$, and $\min(n - a, 6)$ hold across \emph{all} automata satisfying Lemma~\ref{lem:szykula}'s avoidability hypothesis, without assuming synchronizability or strong connectivity.
 
 \begin{lemma}[Unique Colliding-Pair Lemma]\label{lem:colliding-pair}
 Let $Q$ be an $n$-element set and $f \colon Q \to Q$ a non-surjective map. Then there exist distinct $u^*, v^* \in Q$ with $f(u^*) = f(v^*)$ such that for every $x \in Q$, if $|f(Q \setminus \{x\})| = n - 1$, then $x \in \{u^*, v^*\}$.
@@ -356,6 +368,44 @@ Take $S = [n] \setminus \{0\}$ ($|S| = n - 1$). Direct calculation gives $\alpha
   \item If $a = n - 2$ ($\min(n - a, 3) = 2$), set $A = \{2, 3, \dots, n - 1\}$. Every word $w$ with $|w| \le 1$ maps $S$ into $\{[n] \setminus \{0\}, [n] \setminus \{1\}\}$, both of cardinality $n - 1$ and containing $A$, so $\tau_{\cC_n}(S, A) \ge 2$.
   \item If $1 \le a \le n - 3$ ($n \ge 4$, $\min(n - a, 3) = 3$), set $A = \{3, 4, \dots, a + 2\} \subseteq \{3, \dots, n - 1\}$. Since $\alpha([n] \setminus \{1\}) = [n] \setminus \{2\}$ and $\beta([n] \setminus \{1\}) = [n] \setminus \{0\}$, every word $w$ with $|w| \le 2$ maps $S$ into $\{[n] \setminus \{0\}, [n] \setminus \{1\}, [n] \setminus \{2\}\}$, all of cardinality $n - 1$ and containing $A$, so $\tau_{\cC_n}(S, A) \ge 3$. \qedhere
 \end{itemize}
+\end{proof}
+
+\subsection{The Incompressible Corank-$2$ Dichotomy and $\fgen(n, n - 2, a) \le \min(n - a, 6)$}\label{subsec:corank2-gen}
+
+At corank~$2$ ($|S| = n - 2$), Theorem~\ref{thm:upper}(ii) already guarantees a compressing word of length at most $\binom{4}{2} = 6$ whenever $S$ is \emph{compressible}---even in a non-synchronizing automaton. The only potential obstruction to $\fgen(n, n - 2, a) \le 6$ for $n - a \ge 7$ is therefore an \emph{incompressible} corank-$2$ subset $S$. We rule out this obstruction completely by proving that any incompressible corank-$2$ subset avoids $A$ in at most $3$ steps.
+
+\begin{lemma}[Four-Transversal Lemma]\label{lem:four-transversals}
+Let $Q$ be an $n$-element set \textup{(}$n \ge 2$\textup{)} and $f \colon Q \to Q$ a map with $|f(Q)| = n - 2$. Then there exist at most $4$ subsets $T \subseteq Q$ of cardinality $n - 2$ satisfying $|f(T)| = n - 2$.
+\end{lemma}
+
+\begin{proof}
+Since $|f(Q)| = n - 2 < n$, choose $u_1 \neq v_1$ in $Q$ with $f(u_1) = f(v_1)$, and set $Q_1 := Q \setminus \{v_1\}$ ($|Q_1| = n - 1$). Because $u_1 \in Q_1$ and $f(u_1) = f(v_1)$, we have $f(Q_1) = f(Q)$, so $|f(Q_1)| = n - 2 < |Q_1|$. Hence $f|_{Q_1}$ is not injective either, yielding distinct $u_2, v_2 \in Q_1$ (so $u_2 \neq v_1$ and $v_2 \neq v_1$) with $f(u_2) = f(v_2)$.
+
+Let $T \subseteq Q$ satisfy $|T| = n - 2$ and $|f(T)| = n - 2$, and write $X := Q \setminus T$ ($|X| = 2$). Because $|f(T)| = |T|$, $f$ is injective on $T$, so $T$ cannot contain any colliding pair of $f$. In particular, $X \cap \{u_1, v_1\} \neq \varnothing$ and $X \cap \{u_2, v_2\} \neq \varnothing$.
+\begin{itemize}[leftmargin=2em]
+  \item If $u_1 \notin \{u_2, v_2\}$, then $\{u_1, v_1\}$ and $\{u_2, v_2\}$ are disjoint $2$-element sets, so the $2$-element set $X$ must consist of one element from $\{u_1, v_1\}$ and one element from $\{u_2, v_2\}$, leaving at most $2 \times 2 = 4$ possibilities for $X$ (and hence for $T = Q \setminus X$).
+  \item If $u_1 \in \{u_2, v_2\}$ (say $u_1 = u_2$, the case $u_1 = v_2$ being symmetric), then $u_1, v_1, v_2$ are three pairwise distinct elements with $f(u_1) = f(v_1) = f(v_2)$. Injectivity of $f$ on $T$ allows $T$ to contain at most one of $\{u_1, v_1, v_2\}$, forcing the $2$-element complement $X$ to be one of the $\binom{3}{2} = 3 \le 4$ pairs inside $\{u_1, v_1, v_2\}$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Incompressible Corank-$2$ Dichotomy]\label{prop:incomp-corank2}
+Let $\cA = (Q, \Sigma, \delta)$ be an $n$-state automaton \textup{(}$n \ge 4$\textup{)}, and let $A \subsetneq S \subseteq Q$ satisfy $|S| = n - 2$ and have at least one state $q_0 \in A$ avoidable from $Q$. If $S$ is incompressible \textup{(}$|\delta(S, w)| = n - 2$ for all $w \in \Sigma^*$\textup{)}, then there exists a word $w \in \Sigma^*$ of length $|w| \le 3$ such that $A \nsubseteq \delta(S, w)$.
+\end{proposition}
+
+\begin{proof}
+Let $w_0 \in \Sigma^*$ avoid $q_0 \in A$ from $Q$, so $q_0 \notin \delta(Q, w_0)$. Because $S \subseteq Q$ is incompressible, every word $w \in \Sigma^*$ satisfies $n - 2 = |\delta(S, w)| \le |\delta(Q, w)| \le n$. We consider two cases:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Case 1: There exists $w_1 \in \Sigma^*$ with $|\delta(Q, w_1)| = n - 2$.} Let $f \colon Q \to Q$ be $f(q) := \delta(q, w_1)$, so $|f(Q)| = n - 2$. By Lemma~\ref{lem:four-transversals}, the family $\mathcal{F}_4 := \{T \subseteq Q : |T| = n - 2,\ |f(T)| = n - 2\}$ satisfies $|\mathcal{F}_4| \le 4$. For every word $u \in \Sigma^*$, incompressibility of $S$ gives $|\delta(S, u)| = n - 2$ and $|f(\delta(S, u))| = |\delta(S, u w_1)| = n - 2$, so $\delta(S, u) \in \mathcal{F}_4$. Choose a shortest word $w' \in \Sigma^*$ satisfying $\delta(S, w') = \delta(S, w_0)$. Along prefixes $u$ of $w'$, the $|w'| + 1$ subsets $\delta(S, u) \in \mathcal{F}_4$ must be pairwise distinct (otherwise excising a prefix loop yields a shorter word with the same image $\delta(S, w_0)$), so $|w'| \le |\mathcal{F}_4| - 1 \le 3$. Since $q_0 \notin \delta(Q, w_0) \supseteq \delta(S, w_0) = \delta(S, w')$, we have $A \nsubseteq \delta(S, w')$.
+  \item \emph{Case 2: $|\delta(Q, w)| \in \{n - 1, n\}$ for every $w \in \Sigma^*$.} Pick a non-bijective letter $c^* \in \Sigma$ and a colliding pair $\{u^*, v^*\}$ for $q \mapsto \delta(q, c^*)$ via Lemma~\ref{lem:colliding-pair}. For every $u \in \Sigma^*$, either $|\delta(Q, u)| = n$ (so $\delta(Q, u) = Q$), or $\delta(Q, u) = Q \setminus \{x\}$, in which case $|\delta(Q \setminus \{x\}, c^*)| = |\delta(Q, u c^*)| = n - 1$ forces $x \in \{u^*, v^*\}$ by Lemma~\ref{lem:colliding-pair}. Thus $\delta(Q, u) \in \mathcal{F}_3 := \{Q, Q \setminus \{u^*\}, Q \setminus \{v^*\}\}$ for all $u \in \Sigma^*$. Loop-pruning $w_0$ within $\mathcal{F}_3$ ($|\mathcal{F}_3| \le 3$) produces a word $w'$ of length $|w'| \le |\mathcal{F}_3| - 1 \le 2 \le 3$ with $\delta(Q, w') = \delta(Q, w_0) \not\ni q_0$, whence $q_0 \notin \delta(S, w')$ and $A \nsubseteq \delta(S, w')$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{corollary}[General Non-Synchronizing Corank-$2$ Upper Bound]\label{cor:corank2-gen-upper}
+For every $n \ge 4$ and every $1 \le a \le n - 3$, $\fgen(n, n - 2, a) \le \min(n - a, 6)$.
+\end{corollary}
+
+\begin{proof}
+Let $\cA = (Q, \Sigma, \delta)$ be an $n$-state automaton and $\varnothing \neq A \subsetneq S \subseteq Q$ with $|S| = n - 2$, $|A| = a$, and some $q_0 \in A$ avoidable from $Q$. If $n - a \le 6$, Theorem~\ref{thm:upper}(i) gives $\tau_{\cA}(S, A) \le n - a = \min(n - a, 6)$. If $n - a > 6$, either $S$ is compressible---in which case Theorem~\ref{thm:upper}(ii) gives a compressing word of length at most $\binom{4}{2} = 6$---or $S$ is incompressible, in which case Proposition~\ref{prop:incomp-corank2} gives an avoiding word of length at most $3 \le 6$.
 \end{proof}
 
 \section{Extremal Binary Families Achieving $n - |A|$: Proof of Theorem~\ref{thm:sharp-families}(i)--(ii)}\label{sec:families}
@@ -496,11 +546,11 @@ so $S = T_0$. For $0 \le j < k$, $\alpha(a + 1 + j) = 0$ gives $\alpha(T_j) = A 
 Because $n \ge a + 6$, $a + 4 < n - 1 < n$, so all $k + 4$ sets $T_0, \dots, T_{k + 1}, U_1, U_2$ have cardinality $a + 3 = s$ and contain $A$. Direct evaluation gives $\alpha(T_j) = T_1$ ($0 \le j < k$), $\alpha(T_k) = T_{k + 1}$, $\beta(T_0) = T_0$, $\beta(T_j) = T_{j + 1}$ ($1 \le j < k$), $\beta(T_k) = T_0$, $\alpha(T_{k + 1}) = U_1$, and $\beta(T_{k + 1}) = U_2$. Hence every word $w$ of length $|w| \le k$ reaches some $T_j$ ($j \le k$), every word of length $\le k + 1$ reaches $\{T_0, \dots, T_{k + 1}\}$, and every word of length $\le k + 2 = n - a - 1$ reaches $\{T_0, \dots, T_{k + 1}, U_1, U_2\}$. Therefore $\tau_{\cF_{n, a + 3, a}}(S, A) = n - a$.
 \end{proof}
 
-\section{Cycle-Splicing and Exact Corank-$2$ Thresholds: Proofs of Theorems~\ref{thm:corank2} and~\ref{thm:n-le-7}}\label{sec:splicing}
+\section{Cycle-Splicing, Coranks $2$ and $3$, and Classification for $n \le 9$}\label{sec:splicing}
 
-To resolve corank~$2$ ($s = n - 2$) across all $n \ge 4$ and $1 \le a \le n - 3$, observe first that Theorem~\ref{thm:upper}(iii) gives $\fsync(n, n - 2, a) \le \min\bigl(n - a, \binom{4}{2}\bigr) = \min(n - a, 6)$. Moreover, when $n - a = 3$ ($s = n - 2 = a + 1$) and when $n - a = 4$ ($s = n - 2 = a + 2$), Theorem~\ref{thm:sharp-families}(i) and~(ii) already yield binary strongly connected synchronizing witnesses achieving $3$ and $4$. It remains to construct binary strongly connected synchronizing witnesses achieving $5$ when $n - a = 5$ ($n \ge 6$) and $6$ when $n - a \ge 6$ ($n \ge 7, 1 \le a \le n - 6$).
+To establish the matching binary strongly connected synchronizing lower bounds for Theorem~\ref{thm:corank2} (corank~$2$), Theorem~\ref{thm:corank3} (corank~$3$), and Theorem~\ref{thm:n-le-9} (all $120$ triples for $2 \le n \le 9$), we introduce universal cycle-splicing together with a uniform cycle-exit synchronizability criterion.
 
-\subsection{The Universal Cycle-Splicing Lemma}
+\subsection{Universal Cycle-Splicing and Cycle-Exit Synchronizability}
 Let $\cA_0 = ([n_0], \{\alpha_0, \beta_0\}, \delta_0)$ be a binary base automaton and fix a splice state $q_* \in [n_0]$. For any $n \ge n_0$, define the \emph{cycle-spliced automaton} $\cA_n = \mathrm{Splice}(\cA_0, q_*; n) = ([n], \{\alpha, \beta\}, \delta)$ by
 \begin{equation}\label{eq:splice-def}
   \alpha(i) = \begin{cases}
@@ -521,7 +571,7 @@ For any base subset $T_0 \subseteq [n_0]$, denote its tail extension by $\wideha
 Let $\cA_0 = ([n_0], \{\alpha_0, \beta_0\}, \delta_0)$, $q_* \in [n_0]$, and $n \ge n_0$, and set $\cA_n = \mathrm{Splice}(\cA_0, q_*; n)$.
 \begin{enumerate}[label=\textup{(\roman*)},nosep]
   \item If $\cA_0$ is strongly connected, then $\cA_n$ is strongly connected.
-  \item If a word $w \in \{\alpha, \beta\}^*$ starting at $u \in [n_0]$ in $\cA_0$ never applies $\alpha_0$ while at state $q_*$, then $\delta_{\cA_n}(u, w) = \delta_0(u, w)$.
+  \item If a word $w \in \{\alpha, \beta\}^*$ starting at $u \in [n_0]$ in $\cA_0$ never applies $\alpha_0$ while at state $q_*$ \textup{(}a \emph{safe base run}\textup{)}, then $\delta_{\cA_n}(u, w) = \delta_0(u, w)$.
   \item Let $S_0 \subseteq [n_0]$ with $|S_0| \ge 2$ and $d_0 \ge 1$. Suppose that for every word $w \in \{\alpha, \beta\}^*$ with $|w| < d_0$, one has $|\delta_0(S_0, w)| = |S_0|$ and $q_* \in \delta_0(S_0, w)$. Then for every $1 \le a \le n - n_0 + 1$, setting $S := \widehat{S_0}$ and $A := \{q_*\} \cup \{n_0, \dots, n_0 + a - 2\}$, we have $|S| = |S_0| + (n - n_0)$, $|A| = a$, $A \subsetneq S$, and $\tau_{\cA_n}(S, A) \ge d_0$.
 \end{enumerate}
 \end{lemma}
@@ -536,64 +586,120 @@ For~(iii), observe first that $\beta(\widehat{T_0}) = \beta_0(T_0) \cup \beta(E_
 By induction on $|w| < d_0$, since $q_* \in \delta_0(S_0, u)$ for every proper prefix $u$ of $w$, we obtain $\delta_{\cA_n}(S, w) = \widehat{\delta_0(S_0, w)}$ for all $|w| < d_0$. Thus $|\delta_{\cA_n}(S, w)| = |\delta_0(S_0, w)| + (n - n_0) = |S_0| + (n - n_0) = |S|$ and $A \subseteq \{q_*\} \cup E_n \subseteq \widehat{\delta_0(S_0, w)} = \delta_{\cA_n}(S, w)$ for all $|w| < d_0$.
 \end{proof}
 
-\subsection{Explicit Corank-$2$ Base Witnesses and Synchronizability}
-Define the $6$-state base automaton $\cA^{(6)}_0 = ([6], \{\alpha_0, \beta_0\})$ ($q_* = 3$, $S_0 = \{1, 3, 4, 5\}$) and the $7$-state base automaton $\cA^{(7)}_0 = ([7], \{\alpha_0, \beta_0\})$ ($q_* = 1$, $S_0 = \{0, 1, 3, 4, 5\}$) by the transition tables in Table~\ref{tab:base-witnesses}.
+\begin{lemma}[Cycle-Exit Synchronizability Criterion]\label{lem:cycle-exit-sync}
+Let $\cA_0 = ([n_0], \{\alpha_0, \beta_0\}, \delta_0)$ and $q_* \in [n_0]$. Suppose there exist a subset $O \subseteq [n_0] \setminus \{q_*\}$ and an exit state $e_* \in [n_0] \setminus (O \cup \{q_*\})$ satisfying the following four finite conditions on $\cA_0$:
+\begin{enumerate}[label=\textup{(\alph*)},nosep]
+  \item $\alpha_0(O) \subseteq O$;
+  \item $\alpha_0(q_*) \notin O \cup \{q_*\}$, and every state $i \in [n_0] \setminus (O \cup \{q_*\})$ reaches $e_*$ under a safe power of $\alpha_0$ \textup{(}without visiting $q_*$\textup{)};
+  \item $\beta_0(e_*) \in O$, whereas $\beta_0(i) \notin O$ for every $i \in [n_0] \setminus (O \cup \{e_*\})$; and
+  \item every pair $(u, v) \in ([n_0] \setminus \{q_*\})^2$ merges in $\cA_0$ via a word $w$ that is a safe base run from both $u$ and $v$.
+\end{enumerate}
+Then $\cA_n = \mathrm{Splice}(\cA_0, q_*; n)$ is synchronizing for every $n \ge n_0$.
+\end{lemma}
+
+\begin{proof}
+Set $C_n := [n] \setminus O = ([n_0] \setminus O) \cup E_n$. By~(a) and $O \subseteq [n_0] \setminus \{q_*\}$, $O$ is $\alpha$-invariant in $\cA_n$. By~(b) and Lemma~\ref{lem:splicing}(ii), every state in $C_n$ reaches $e_*$ under a power of $\alpha$ (states in $E_n \cup \{q_*\}$ pass through $\alpha_0(q_*) \in [n_0] \setminus (O \cup \{q_*\})$ first). Moreover, by~(d) and Lemma~\ref{lem:splicing}(ii), every pair in $([n_0] \setminus \{q_*\})^2$ merges in $\cA_n$.
+
+Given $p, q \in [n]$, if $p, q \in O$ they already lie in $([n_0] \setminus \{q_*\})^2$. If one lies in $C_n$ and the other in $O$, advancing the $C_n$-state to $e_* \in [n_0] \setminus \{q_*\}$ under $\alpha^t$ keeps the $O$-state inside $O \subseteq [n_0] \setminus \{q_*\}$, reducing to $([n_0] \setminus \{q_*\})^2$. Finally, if $p, q \in C_n$, choose $t \ge 0$ with $\delta(p, \alpha^t) = e_*$ and set $q_1 := \delta(q, \alpha^t)$. If $q_1 = e_*$ they have merged; if $q_1 \in O$ we are in $C_n \times O$; otherwise $q_1 \in C_n \setminus \{e_*\}$, and applying $\beta$ once sends $e_* \mapsto \beta_0(e_*) \in O$ by~(c) while keeping $\beta(q_1) \in C_n$ (by~(c) if $q_1 < n_0$, and $\beta(q_1) = q_1 \in E_n \subseteq C_n$ if $q_1 \ge n_0$), reducing to $O \times C_n$. Lemma~\ref{lem:pair-sync} completes the proof.
+\end{proof}
+
+\subsection{Explicit Corank-$2$ and Corank-$3$ Base Witnesses}
+Table~\ref{tab:base-witnesses} defines the corank-$2$ base witnesses $\cA^{(6)}_0$ ($n_0 = 6, q_* = 3, d_0 = 5$) and $\cA^{(7)}_0$ ($n_0 = 7, q_* = 1, d_0 = 6$), while Table~\ref{tab:corank3-witnesses} defines the corank-$3$ base witnesses $\cA^{(8)}_0$ ($n_0 = 8, q_* = 5, d_0 = 7$), $\cA^{(9)}_0$ ($n_0 = 9, q_* = 6, d_0 = 8$), $\cA^{(10)}_0$ ($n_0 = 10, q_* = 7, d_0 = 9$), and the $(9, 5, 1)$ witness $\cA^{(9,5,1)}_0$ ($d_0 = 8$).
 
 \begin{table}[htb]
 \centering
-\caption{Base binary witnesses $\cA^{(6)}_0$ ($d_0 = 5$, spliced at $q_* = 3$) and $\cA^{(7)}_0$ ($d_0 = 6$, spliced at $q_* = 1$).}\label{tab:base-witnesses}
+\caption{Base binary corank-$2$ witnesses $\cA^{(6)}_0$ ($d_0 = 5$, spliced at $q_* = 3$) and $\cA^{(7)}_0$ ($d_0 = 6$, spliced at $q_* = 1$, exit $e_* = 5$, $O = \{0, 2, 3, 6\}$).}\label{tab:base-witnesses}
 \small
-\begin{tabular}{@{}ccccccccccc@{}}
+\begin{tabular}{@{}cccccccc@{}}
 \toprule
-& \multicolumn{6}{c}{$\cA^{(6)}_0$ ($n_0 = 6, q_* = 3, S_0 = \{1, 3, 4, 5\}$)} & \multicolumn{4}{c}{} \\
+& \multicolumn{6}{c}{$\cA^{(6)}_0$ ($n_0 = 6, q_* = 3, S_0 = \{1, 3, 4, 5\}$)} & \\
 \cmidrule(lr){2-7}
-$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & & & & \\
-$\alpha_0(i)$ & $0$ & $3$ & $3$ & $1$ & $5$ & $4$ & & & & \\
-$\beta_0(i)$  & $1$ & $4$ & $0$ & $3$ & $2$ & $5$ & & & & \\
+$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & \\
+$\alpha_0(i)$ & $0$ & $3$ & $3$ & $1$ & $5$ & $4$ & \\
+$\beta_0(i)$  & $1$ & $4$ & $0$ & $3$ & $2$ & $5$ & \\
 \midrule
-& \multicolumn{7}{c}{$\cA^{(7)}_0$ ($n_0 = 7, q_* = 1, S_0 = \{0, 1, 3, 4, 5\}$)} & & & \\
+& \multicolumn{7}{c}{$\cA^{(7)}_0$ ($n_0 = 7, q_* = 1, S_0 = \{0, 1, 3, 4, 5\}$)} \\
 \cmidrule(lr){2-8}
-$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & & & \\
-$\alpha_0(i)$ & $0$ & $4$ & $3$ & $6$ & $5$ & $1$ & $2$ & & & \\
-$\beta_0(i)$  & $4$ & $1$ & $2$ & $0$ & $5$ & $6$ & $0$ & & & \\
+$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ \\
+$\alpha_0(i)$ & $0$ & $4$ & $3$ & $6$ & $5$ & $1$ & $2$ \\
+$\beta_0(i)$  & $4$ & $1$ & $2$ & $0$ & $5$ & $6$ & $0$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\begin{proof}[Proof of Theorem~\ref{thm:corank2}, Theorem~\ref{thm:sharp-families}\textup{(iii)}, and Theorem~\ref{thm:n-le-7}]
-Direct inspection (verified computationally and via \texttt{by decide} in \textsf{Lean~4}) confirms that both $\cA^{(6)}_0$ and $\cA^{(7)}_0$ are strongly connected, that every word $w$ of length $< 5$ in $\cA^{(6)}_0$ satisfies $|\delta_0(\{1, 3, 4, 5\}, w)| = 4$ and $3 \in \delta_0(\{1, 3, 4, 5\}, w)$, and that every word $w$ of length $< 6$ in $\cA^{(7)}_0$ satisfies $|\delta_0(\{0, 1, 3, 4, 5\}, w)| = 5$ and $1 \in \delta_0(\{0, 1, 3, 4, 5\}, w)$. By Lemma~\ref{lem:splicing}(i) and~(iii), $\cA^{(6)}_n := \mathrm{Splice}(\cA^{(6)}_0, 3; n)$ ($n \ge 6$) and $\cA^{(7)}_n := \mathrm{Splice}(\cA^{(7)}_0, 1; n)$ ($n \ge 7$) are strongly connected and satisfy $\tau_{\cA^{(6)}_n}(S, A) \ge 5$ for $|S| = n - 2$, $1 \le |A| \le n - 5$, and $\tau_{\cA^{(7)}_n}(S, A) \ge 6$ for $|S| = n - 2$, $1 \le |A| \le n - 6$. It remains only to check that $\cA^{(7)}_n$ ($n \ge 7$) and $\cA^{(6)}_n$ ($n \ge 6$) are synchronizing:
+\begin{table}[htb]
+\centering
+\caption{Base binary corank-$3$ witnesses $\cA^{(8)}_0$ ($d_0 = 7$), $\cA^{(9)}_0$ ($d_0 = 8$), $\cA^{(10)}_0$ ($d_0 = 9$), and the corank-$4$ witness $\cA^{(9,5,1)}_0$ ($d_0 = 8$).}\label{tab:corank3-witnesses}
+\small
+\begin{tabular}{@{}ccccccccccc@{}}
+\toprule
+& \multicolumn{10}{c}{$\cA^{(8)}_0$ ($n_0 = 8, q_* = 5, e_* = 4, O = \{0,1,2,3,6,7\}, S_0 = \{0,2,3,4,5\}$)} \\
+\cmidrule(lr){2-9}
+$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & & \\
+$\alpha_0(i)$ & $0$ & $3$ & $6$ & $2$ & $5$ & $4$ & $7$ & $1$ & & \\
+$\beta_0(i)$  & $4$ & $1$ & $0$ & $2$ & $6$ & $5$ & $7$ & $0$ & & \\
+\midrule
+& \multicolumn{10}{c}{$\cA^{(9)}_0$ ($n_0 = 9, q_* = 6, e_* = 8, O = \{0,1,2,3,5,7\}, S_0 = \{1,2,4,6,7,8\}$)} \\
+\cmidrule(lr){2-10}
+$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & \\
+$\alpha_0(i)$ & $3$ & $2$ & $5$ & $0$ & $8$ & $2$ & $4$ & $7$ & $6$ & \\
+$\beta_0(i)$  & $1$ & $7$ & $4$ & $3$ & $8$ & $0$ & $6$ & $1$ & $2$ & \\
+\midrule
+& \multicolumn{10}{c}{$\cA^{(10)}_0$ ($n_0 = 10, q_* = 7, e_* = 5, O = \{0,2,3,4,6,8,9\}, S_0 = \{0,1,3,5,6,7,9\}$)} \\
+\cmidrule(lr){2-11}
+$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & $9$ \\
+$\alpha_0(i)$ & $6$ & $5$ & $9$ & $4$ & $2$ & $7$ & $0$ & $1$ & $8$ & $3$ \\
+$\beta_0(i)$  & $4$ & $5$ & $8$ & $3$ & $0$ & $6$ & $1$ & $7$ & $2$ & $0$ \\
+\midrule
+& \multicolumn{10}{c}{$\cA^{(9,5,1)}_0$ ($n_0 = 9, S_0 = \{0,1,2,7,8\}, A_0 = \{8\}, \tau = 8$)} \\
+\cmidrule(lr){2-10}
+$i$ & $0$ & $1$ & $2$ & $3$ & $4$ & $5$ & $6$ & $7$ & $8$ & \\
+$\alpha_0(i)$ & $1$ & $2$ & $5$ & $4$ & $2$ & $3$ & $7$ & $0$ & $8$ & \\
+$\beta_0(i)$  & $1$ & $5$ & $8$ & $4$ & $6$ & $3$ & $3$ & $0$ & $2$ & \\
+\bottomrule
+\end{tabular}
+\end{table}
 
+\begin{proof}[Proof of Theorem~\ref{thm:corank2}, Theorem~\ref{thm:sharp-families}\textup{(iii)}, Theorem~\ref{thm:corank3}, and Theorem~\ref{thm:n-le-9}]
+Finite inspection (verified computationally and via \texttt{by decide} in \textsf{Lean~4}) confirms that $\cA^{(6)}_0, \cA^{(7)}_0, \cA^{(8)}_0, \cA^{(9)}_0, \cA^{(10)}_0$, and $\cA^{(9,5,1)}_0$ are strongly connected, and that each base subset $S_0$ in Tables~\ref{tab:base-witnesses}--\ref{tab:corank3-witnesses} avoids compression and retains $q_*$ (or $8$ for $\cA^{(9,5,1)}_0$) across all binary words of length $< d_0$. By Lemma~\ref{lem:splicing}(i) and~(iii), every spliced family $\cA^{(m)}_n := \mathrm{Splice}(\cA^{(m)}_0, q_*; n)$ ($m \in \{6, 7, 8, 9, 10\}$, $n \ge m$) is strongly connected and achieves $\tau_{\cA^{(m)}_n}(S, A) \ge d_0$ across $1 \le a \le n - m + 1$.
+
+\medskip\noindent\emph{Synchronizability.} For $m \in \{7, 8, 9, 10\}$, finite inspection verifies hypotheses~(a)--(d) of Lemma~\ref{lem:cycle-exit-sync} with the outer sets $O$ and exit states $e_*$ recorded in Tables~\ref{tab:base-witnesses}--\ref{tab:corank3-witnesses} (maximum safe pair-merging word lengths $9, 10, 15$, and $17$, respectively), so $\cA^{(7)}_n, \cA^{(8)}_n, \cA^{(9)}_n, \cA^{(10)}_n$ are synchronizing for all $n \ge m$. For $\cA^{(6)}_n$ ($n \ge 6$), set $I := \{0, 4, 5\}$ ($\alpha$-invariant: $(0)(4\ 5)$) and $K := \{3\} \cup E_n$ (fixed pointwise by $\beta$, with $3 \to 6 \to \dots \to n - 1 \to 1$ under $\alpha$). Advancing any pair intersecting $K$ along $\alpha$ (after applying $\beta$ once if the non-$K$ state lies in $\{1, 2\}$ so that it enters $I$) reduces every pair to $([6] \setminus \{3\})^2$. On $\cA^{(6)}_0$, $\{5, 1\}$ merges safely via $\beta^3\alpha\beta\alpha$, and every pair in $([6] \setminus \{3\})^2$ either merges safely in length $\le 6$ or safely reaches $\{4, 3\}$. From $\{4, 3\}$, setting $L = n - 5$ gives $\alpha^L(3) = 1$, while $\alpha^L(4) = 5$ if $L$ is odd (reaching $\{5, 1\}$) and $\alpha^L(4) = 4$ if $L$ is even, where $\{4, 1\} \xrightarrow{\alpha} \{5, 3\} \xrightarrow{\alpha^L} \{5, 1\}$. Finally, $\cA^{(9,5,1)}_0$ is reset to a singleton by the length-$21$ word $\beta\alpha^2\beta\alpha^2\beta\alpha\beta\alpha\beta\alpha^4\beta^2\alpha^4$.
+
+\medskip\noindent\emph{Deduction of the main theorems.}
 \begin{itemize}[leftmargin=2em]
-  \item \emph{Synchronizability of $\cA^{(7)}_n$ ($n \ge 7$).} Partition $[n]$ into $O := \{0, 2, 3, 6\}$ and $C := \{1, 4, 5\} \cup E_n$. Under $\alpha$, $O$ is invariant ($\alpha = (0)(2\ 3\ 6)$ on $O$), whereas every state in $C$ reaches $5$ under a power of $\alpha$ ($1 \to 7 \to \dots \to n - 1 \to 4 \to 5$). Given $p, q \in [n]$, if one lies in $C$ and the other in $O$, a power of $\alpha$ brings the $C$-state to $5$ while keeping the $O$-state inside $O \subseteq [7] \setminus \{1\}$. If both lie in $C$, bringing $p$ to $5$ sends $q$ to some $q_1$; if $q_1 = 5$ they have merged, if $q_1 \in [7] \setminus \{1\}$ we are reduced to $([7] \setminus \{1\})^2$, and if $q_1 \in \{1\} \cup E_n$, applying $\beta$ once sends $5 \mapsto 6 \in O$ while fixing $q_1 \in C$, reducing to $O \times C$. Finally, finite inspection on $\cA^{(7)}_0$ confirms that every pair $(u, v) \in ([7] \setminus \{1\})^2$ merges via a word of length at most $9$ that never applies $\alpha_0$ at $q_* = 1$ (the longest being $\beta^2\alpha\beta^3\alpha^2\beta$ for $\{4, 5\}$), which merges $(u, v)$ in $\cA^{(7)}_n$ by Lemma~\ref{lem:splicing}(ii).
-  \item \emph{Synchronizability of $\cA^{(6)}_n$ ($n \ge 6$).} Set $I := \{0, 4, 5\}$ ($\alpha$-invariant: $(0)(4\ 5)$) and $K := \{3\} \cup E_n$ (fixed pointwise by $\beta$, with $3 \to 6 \to \dots \to n - 1 \to 1$ under $\alpha$). If $p, q \in K$ have equal hitting time to $1$ under $\alpha$, they merge at $1$; otherwise advancing the closer one to $1$ leaves one state in $K$ and one outside $K$. For $x \in K$ and $y \notin K$, applying $\beta$ if $y \in \{1, 2\}$ moves $y$ into $I$ while fixing $x \in K$, after which advancing $x$ to $1$ under $\alpha$ keeps $y \in I$, reducing every pair to $([6] \setminus \{3\})^2$. Finite inspection on $\cA^{(6)}_0$ verifies that $\{5, 1\}$ merges safely without applying $\alpha_0$ at $3$ (via $\beta^3\alpha\beta\alpha$), and every pair in $([6] \setminus \{3\})^2$ either merges safely in length $\le 6$ or safely reaches $\{4, 3\}$. From $\{4, 3\}$, let $L = n - 5$: $\alpha^L(3) = 1$, while $\alpha^L(4)$ equals $5$ if $L$ is odd (reaching $\{5, 1\}$) and equals $4$ if $L$ is even, in which case $\{4, 1\} \xrightarrow{\alpha} \{5, 3\} \xrightarrow{\alpha^L} \{5, 1\}$ also reaches $\{5, 1\}$.
+  \item \emph{Theorem~\ref{thm:corank2} and Theorem~\ref{thm:sharp-families}(iii):} By Theorem~\ref{thm:upper}(iii) and Corollary~\ref{cor:corank2-gen-upper}, both $\fsync(n, n - 2, a)$ and $\fgen(n, n - 2, a)$ are at most $\min(n - a, 6)$. Matching binary strongly connected synchronizing lower bounds come from Theorem~\ref{thm:sharp-families}(i) when $n - a = 3$, Theorem~\ref{thm:sharp-families}(ii) when $n - a = 4$, $\cA^{(6)}_n$ when $n - a = 5$ ($n \ge 6$), and $\cA^{(7)}_n$ when $n - a \ge 6$ ($n \ge 7, 1 \le a \le n - 6$). Setting $a = n - 5$ in Theorem~\ref{thm:corank2} gives $\fsc(a + 5, a + 3, a) = 5 = n - a$, completing Theorem~\ref{thm:sharp-families}(iii) alongside Proposition~\ref{prop:funnel}(iii).
+  \item \emph{Theorem~\ref{thm:corank3}:} At corank~$3$ ($s = n - 3$, $n \ge 5$, $1 \le a \le n - 4$), when $n - a \in \{4, 5, 6\}$ we have $s - a \in \{1, 2, 3\}$ (with $n = a + 6 \ge 7$ when $n - a = 6$), so Theorem~\ref{thm:sharp-families} yields $\fsc = \fsync = \fgen = n - a$. When $n - a \in \{7, 8, 9\}$, $\cA^{(8)}_n$, $\cA^{(9)}_n$, and $\cA^{(10)}_n$ provide binary strongly connected synchronizing witnesses achieving $7, 8$, and $9 = n - a$, matching Theorem~\ref{thm:upper}(i). When $n - a \ge 10$ ($n \ge 11, 1 \le a \le n - 10$), $\cA^{(10)}_n$ gives $\fsc(n, n - 3, a) \ge 9$ while Theorem~\ref{thm:upper}(iii) gives $\fsync(n, n - 3, a) \le \binom{5}{2} = 10$.
+  \item \emph{Theorem~\ref{thm:n-le-9}:} Let $2 \le n \le 9$ and $1 \le a < s \le n$. If $n - s \in \{0, 1, 2, 3\}$,~\eqref{eq:n-le-9} holds by Theorems~\ref{thm:corank01},~\ref{thm:corank2}, and~\ref{thm:corank3}(i) (since $n \le 9$ forces $n - a \le 8 \le 9$). Otherwise $n - s \ge 4$, so $n \le 9$ gives $\binom{n - s + 2}{2} \ge \binom{6}{2} = 15 > n - a$ and $s \le 5$. Every such triple has $s - a \in \{1, 2, 3\}$ (covered by Theorem~\ref{thm:sharp-families}) except $(n, s, a) = (9, 5, 1)$, where $\cA^{(9,5,1)}_0$ achieves $8 = n - a = \min\bigl(9 - 1, \binom{6}{2}\bigr)$. Table~\ref{tab:small-n} lists all $120$ exact values for $2 \le n \le 9$. \qedhere
 \end{itemize}
-This completes the proof of Theorem~\ref{thm:corank2}. Setting $a = n - 5$ in Theorem~\ref{thm:corank2} gives $|S| = n - 2 = a + 3$ and $\fsc(a + 5, a + 3, a) = \min(5, 6) = 5 = n - a$, which together with Proposition~\ref{prop:funnel}(iii) proves Theorem~\ref{thm:sharp-families}(iii).
-
-For Theorem~\ref{thm:n-le-7}, let $2 \le n \le 7$ and $1 \le a < s \le n$. If $s \in \{n, n - 1, n - 2\}$,~\eqref{eq:n-le-7} holds by Theorem~\ref{thm:corank01} and Theorem~\ref{thm:corank2}. Otherwise $n - s \ge 3$ and $n \le 7$, so $\binom{n - s + 2}{2} \ge \binom{5}{2} = 10 > n - a$ and $s \le 4$, forcing $s - a \in \{1, 2, 3\}$ (with $n = 7 \ge a + 6$ when $s - a = 3$); hence Theorem~\ref{thm:sharp-families} yields $\fsc(n, s, a) = \fsync(n, s, a) = n - a = \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$. Table~\ref{tab:small-n} lists all values for $2 \le n \le 7$.
 \end{proof}
 
 \begin{table}[htb]
 \centering
-\caption{Exact values of $\fsc(n, s, a) = \fsync(n, s, a) = \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ across all $56$ triples $(n, s, a)$ with $2 \le n \le 7$ (entries listed as $(a : \text{value})$ for $1 \le a < s$).}\label{tab:small-n}
-\small
-\begin{tabular}{@{}clllll@{}}
+\caption{Exact values of $\fsc(n, s, a) = \fsync(n, s, a) = \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ across all $120$ parameter triples $(n, s, a)$ with $2 \le n \le 9$ (entries written $(a : \text{value})$ for $1 \le a < s$).}\label{tab:small-n}
+\footnotesize
+\begin{tabular}{@{}cllllll@{}}
 \toprule
-$n \backslash s$ & $s = 2$ & $s = 3$ & $s = 4$ & $s = 5$ & $s \in \{6, 7\}$ \\
+$n \backslash s$ & $s = 2$ & $s = 3$ & $s = 4$ & $s = 5$ & $s = 6$ & $s \in \{7, 8, 9\}$ \\
 \midrule
-$2$ & $(1:1)$ & --- & --- & --- & --- \\
-$3$ & $(1:2)$ & $(1:1),(2:1)$ & --- & --- & --- \\
-$4$ & $(1:3)$ & $(1:3),(2:2)$ & $(1..3:1)$ & --- & --- \\
-$5$ & $(1:4)$ & $(1:4),(2:3)$ & $(1:3),(2:3),(3:2)$ & $(1..4:1)$ & --- \\
-$6$ & $(1:5)$ & $(1:5),(2:4)$ & $(1:5),(2:4),(3:3)$ & $(1..3:3),(4:2)$ & $s=6:(1..5:1)$ \\
-$7$ & $(1:6)$ & $(1:6),(2:5)$ & $(1:6),(2:5),(3:4)$ & $(1:6),(2:5),(3:4),(4:3)$ & $s=6:(1..4:3),(5:2)$ \\
-    &         &               &                     &                           & $s=7:(1..6:1)$ \\
+$2$ & $(1:1)$ & --- & --- & --- & --- & --- \\
+$3$ & $(1:2)$ & $(1..2:1)$ & --- & --- & --- & --- \\
+$4$ & $(1:3)$ & $(1:3),(2:2)$ & $(1..3:1)$ & --- & --- & --- \\
+$5$ & $(1:4)$ & $(1:4),(2:3)$ & $(1..2:3),(3:2)$ & $(1..4:1)$ & --- & --- \\
+$6$ & $(1:5)$ & $(1:5),(2:4)$ & $(1:5),(2:4),(3:3)$ & $(1..3:3),(4:2)$ & $(1..5:1)$ & --- \\
+$7$ & $(1:6)$ & $(1:6),(2:5)$ & $(1:6),(2:5),(3:4)$ & $(1:6),(2:5),$ & $(1..4:3),$ & $s=7:(1..6:1)$ \\
+    &         &               &                     & $(3:4),(4:3)$ & $(5:2)$     & \\
+$8$ & $(1:7)$ & $(1:7),(2:6)$ & $(1:7),(2:6),(3:5)$ & $(1:7),(2:6),$ & $(1..2:6),(3:5),$ & $s=7:(1..5:3),(6:2)$ \\
+    &         &               &                     & $(3:5),(4:4)$ & $(4:4),(5:3)$     & $s=8:(1..7:1)$ \\
+$9$ & $(1:8)$ & $(1:8),(2:7)$ & $(1:8),(2:7),(3:6)$ & $(1:8),(2:7),$ & $(1:8),(2:7),(3:6),$ & $s=7:(1..3:6),(4..6:9-a)$ \\
+    &         &               &                     & $(3:6),(4:5)$ & $(4:5),(5:4)$        & $s=8:(1..6:3),(7:2)$ \\
+    &         &               &                     &               &                      & $s=9:(1..8:1)$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Formal Verification in Lean 4 and Open Directions}\label{sec:formal}
 
-The complete proof development is organized as a modular \textsf{Lean~4} (\texttt{v4.37.1}) package \texttt{AvoidCompress} importing \textsf{Mathlib4} (\texttt{v4.37.1}); Table~\ref{tab:lean-map} records the correspondence between mathematical results and machine-checked declarations. Every theorem in Table~\ref{tab:lean-map} is audited in \texttt{AvoidCompress/AxiomAudit.lean} via \texttt{\#guard\_msgs in \#print axioms}, confirming dependence solely on Lean's foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). In addition, the standalone \textsf{Rust} script \texttt{scripts/verify\_avoid\_compress.rs} exhaustively checks all $65{,}536$ binary $4$-state automata (including non-synchronizing ones) at coranks $0$ and $1$, tests $755$ parametric instances of $\cC_n$, $\cE_{n, a}$, $\cF_{n, s, a}$, $\cA^{(6)}_n$, and $\cA^{(7)}_n$ up to $n = 18$, and verifies all $56$ triples in Table~\ref{tab:small-n}.
+The complete proof development is organized as a modular \textsf{Lean~4} (\texttt{v4.37.1}) package \texttt{AvoidCompress} importing \textsf{Mathlib4} (\texttt{v4.37.1}); Table~\ref{tab:lean-map} records the correspondence between mathematical results and machine-checked declarations. All $25$ principal theorems in \texttt{AvoidCompress/AxiomAudit.lean} are verified via \texttt{\#guard\_msgs in \#print axioms} to depend solely on Lean's foundational axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), without \texttt{native\_decide} or custom axioms. In addition, the standalone \textsf{Rust} script \texttt{scripts/verify\_avoid\_compress.rs} exhaustively audits all $65{,}536$ binary $4$-state automata (including non-synchronizing ones) across coranks $0, 1, 2$, checks $108{,}885$ non-synchronizing corank-$2$ pairs at $n \in \{8, 9\}$, tests $860$ parametric instances of $\cC_n$, $\cE_{n, a}$, $\cF_{n, s, a}$, and $\cA^{(m)}_n$ ($m \in \{6, 7, 8, 9, 10\}$) up to $n = 18$, and verifies all $120$ triples in Table~\ref{tab:small-n}.
 
 \begin{table}[htb]
 \centering
@@ -609,17 +715,22 @@ Theorem~\ref{thm:upper}(i) (sync) & \texttt{SubspaceBound.lean} & \texttt{sync\_
 Theorem~\ref{thm:frankl} & \texttt{FranklBound.lean} & \texttt{frankl\_skew\_set\_pairs} \\
 Theorem~\ref{thm:upper}(ii)--(iii) & \texttt{FranklBound.lean} & \texttt{sync\_avoid\_or\_compress\_combined\_bound} \\
 Corollary~\ref{cor:pin-frankl} & \texttt{FranklBound.lean} & \texttt{pin\_frankl\_reset\_bound} \\
-Theorem~\ref{thm:corank01} ($\fgen$) & \texttt{HighCorank.lean} & \texttt{corank\_zero\_general\_upper}, \texttt{corank\_one\_general\_upper} \\
-Theorem~\ref{thm:corank01} (exact) & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem2\_corank\_zero\_exact}, \texttt{theorem2\_corank\_one\_exact} \\
-Theorem~\ref{thm:corank2} & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem3\_corank\_two\_exact} \\
+Proposition~\ref{prop:incomp-corank2} & \texttt{HighCorank.lean} & \texttt{incompressible\_corank\_two\_avoid\_le\_three} \\
+Corollary~\ref{cor:corank2-gen-upper} & \texttt{HighCorank.lean} & \texttt{corank\_two\_general\_upper} \\
+Theorem~\ref{thm:corank01} & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem2\_corank\_zero\_universal\_exact}, \\
+                           &                                          & \texttt{theorem2\_corank\_one\_universal\_exact} \\
+Theorem~\ref{thm:corank2} & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem3\_corank\_two\_universal\_exact} \\
 Theorem~\ref{thm:sharp-families}(i)--(iii) & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem4\_gap\_one\_exact}, \texttt{two\_exact}, \texttt{three\_exact} \\
-Theorem~\ref{thm:n-le-7} & \texttt{CorankTwoAndClassification.lean} & \texttt{theorem5\_complete\_classification\_le\_seven} \\
+Lemma~\ref{lem:cycle-exit-sync} & \texttt{CorankThree.lean} & \texttt{splicedFromNat\_synchronizing\_of\_out\_exit} \\
+Theorem~\ref{thm:corank3}(i)--(ii) & \texttt{CorankThree.lean} & \texttt{theorem\_corank\_three\_exact\_le\_nine}, \\
+                                   &                           & \texttt{theorem\_corank\_three\_bounds\_ge\_ten} \\
+Theorem~\ref{thm:n-le-9} & \texttt{CorankThree.lean} & \texttt{theorem5\_complete\_classification\_le\_nine} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Open Direction at Corank $3$}
-At coranks $0, 1, 2$, Theorems~\ref{thm:corank01} and~\ref{thm:corank2} show that $\fsc(n, s, a) = \fsync(n, s, a)$ coincides identically with $\min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ for all $n$ and $a$. At corank~$3$ ($s = n - 3$), Frankl's ceiling is $\binom{5}{2} = 10$, which first becomes smaller than $n - 1$ at $n = 12$ (and equals $n - 1$ at $n = 11$). Extensive local-search experiments on $2$- and $3$-letter strongly connected synchronizing automata for $n \in \{10, 11, 12\}$ found corank-$3$ subsets requiring $9$ steps to compress, and pairs $(S, \{q\})$ requiring $8$ steps to avoid or compress, but none reaching $10$. Determining whether $\fsync(n, n - 3, 1)$ stabilizes strictly below $\binom{5}{2} = 10$ for $n \ge 11$---and characterizing the exact boundary curve separating $\fsc(n, s, a) = n - a$ from sub-$(n - a)$ behavior at intermediate coranks---is an inviting problem for future work.
+\subsection{The $\{9, 10\}$ Boundary at Corank $3$ for $n \ge 11$}
+At coranks $0, 1, 2$, Theorems~\ref{thm:corank01} and~\ref{thm:corank2} establish $\fsc(n, s, a) = \fsync(n, s, a) = \fgen(n, s, a) = \min\bigl(n - a, \binom{n - s + 2}{2}\bigr)$ identically across all $n$ and $a$. At corank~$3$ ($s = n - 3$), Theorem~\ref{thm:corank3} resolves $4 \le n - a \le 9$ completely and narrows the remaining regime $n - a \ge 10$ ($n \ge 11, 1 \le a \le n - 10$) via the explicit cycle-spliced binary family $\cA^{(10)}_n = \mathrm{Splice}(\cA^{(10)}_0, 7; n)$ of Table~\ref{tab:corank3-witnesses} (reproduced in \texttt{scripts/verify\_avoid\_compress.rs}), whose lifted subset $S = \{0, 1, 3, 5, 6, 7, 9\} \cup \{10, \dots, n - 1\}$ simultaneously requires $9$ steps to compress and $\tau_{\cA^{(10)}_n}(S, A) = 9$ steps to avoid $A = \{7\} \cup \{10, \dots, 8 + a\}$ or compress $S$. Extensive simulated-annealing searches on $2$- and $3$-letter strongly connected synchronizing automata for $n \in \{11, 12\}$ found numerous corank-$3$ witnesses achieving $\tau = 9$, but none reaching Frankl's ceiling $\binom{5}{2} = 10$. Determining whether $\fsync(n, n - 3, 1)$ equals $9$ or $10$ for $n \ge 11$---as well as whether $\fgen(n, n - 3, a)$ remains equal to $\fsync(n, n - 3, a)$ without synchronizability, and characterizing the transition curve at higher coranks---is an inviting problem for future work.
 
 \begin{thebibliography}{99}
 

@@ -1,6 +1,6 @@
 # Tight Avoid-or-Compress Thresholds in Finite and Synchronizing Automata
 
-This repository contains the `amsart` LaTeX manuscript (`main.tex`), complete **Lean 4 (`v4.37.1`) + Mathlib4 (`v4.37.1`)** formalization (`lean/`), and standalone **Rust** computational verification suite (`scripts/verify_avoid_compress.rs`) resolving **Open Problem 4** of Marek Szykuła (*"Synchronizing Automata: Open Problems"*, *EPTCS* **451** (2026), 33–47; `arXiv:2608.24245`) across all bounded-corank and bounded-gap regimes, together with a complete exact classification for all $2 \le n \le 7$.
+This repository contains the `amsart` LaTeX manuscript (`main.tex`), complete **Lean 4 (`v4.37.1`) + Mathlib4 (`v4.37.1`)** formalization (`lean/`), and standalone **Rust** computational verification suite (`scripts/verify_avoid_compress.rs`) resolving **Open Problem 4** of Marek Szykuła (*"Synchronizing Automata: Open Problems"*, *EPTCS* **451** (2026), 33–47; `arXiv:2608.24245`) across all bounded-corank and bounded-gap regimes, together with a complete exact classification across all $120$ parameter triples for $2 \le n \le 9$.
 
 ## Mathematical Summary
 
@@ -14,15 +14,21 @@ Let $\mathcal{A} = (Q, \Sigma, \delta)$ be an $n$-state deterministic finite com
 2. **Theorem 2 (Exact Corank-0 and Corank-1 Thresholds Without Synchronizability)**:
    - For all $n \ge 2$ and $1 \le a \le n - 1$, $f_{\mathrm{sc},2}(n, n, a) = f_{\mathrm{sync}}(n, n, a) = f_{\mathrm{gen}}(n, n, a) = 1$.
    - For all $n \ge 3$ and $1 \le a \le n - 2$, $f_{\mathrm{sc},2}(n, n - 1, a) = f_{\mathrm{sync}}(n, n - 1, a) = f_{\mathrm{gen}}(n, n - 1, a) = \min(n - a, 3)$, attained by Černý's binary automata $\mathcal{C}_n$.
-3. **Theorem 3 (Exact Corank-2 Thresholds)**:
-   - For all $n \ge 4$ and $1 \le a \le n - 3$, $f_{\mathrm{sc},2}(n, n - 2, a) = f_{\mathrm{sync}}(n, n - 2, a) = \min(n - a, 6)$, established via a universal cycle-splicing theorem lifting $6$-state and $7$-state binary base witnesses.
+3. **Theorem 3 (Exact Corank-2 Thresholds Without Synchronizability)**:
+   - For all $n \ge 4$ and $1 \le a \le n - 3$,
+     $$f_{\mathrm{sc},2}(n, n - 2, a) = f_{\mathrm{sync}}(n, n - 2, a) = f_{\mathrm{gen}}(n, n - 2, a) = \min(n - a, 6).$$
+   - Upper bound for $f_{\mathrm{gen}}$ combines Frankl's $\binom{4}{2} = 6$ compression bound on compressible corank-$2$ subsets with a four-transversal structural dichotomy proving that every *incompressible* corank-$2$ subset avoids $A$ in length at most $3$; matching lower bounds come from universal cycle-splicing of $6$-state and $7$-state binary base witnesses.
 4. **Theorem 4 (Sharpness of $n - |A|$ in Binary Strongly Connected Synchronizing Automata)**:
    - Expanding Szykuła's sole known tight case $(s, a) = (2, 1)$ to three infinite two-parameter families (the *Cycle-Latch* family $\mathcal{E}_{n, a}$ and the *Funnel* family $\mathcal{F}_{n, s, a}$):
-     - $f_{\mathrm{sc},2}(n, a + 1, a) = n - a$ for all $n \ge 3, 1 \le a \le n - 2$;
-     - $f_{\mathrm{sc},2}(n, a + 2, a) = n - a$ for all $n \ge 4, 1 \le a \le n - 3$;
-     - $f_{\mathrm{sc},2}(n, a + 3, a) = n - a$ for all $n \ge 6, 1 \le a \le n - 5$.
-5. **Theorem 5 (Complete Exact Classification for $2 \le n \le 7$)**:
-   - Across all $56$ valid parameter triples $(n, s, a)$ with $2 \le n \le 7$ and $1 \le a < s \le n$,
+     - $f_{\mathrm{sc},2}(n, a + 1, a) = f_{\mathrm{sync}}(n, a + 1, a) = f_{\mathrm{gen}}(n, a + 1, a) = n - a$ for all $n \ge 3, 1 \le a \le n - 2$;
+     - $f_{\mathrm{sc},2}(n, a + 2, a) = f_{\mathrm{sync}}(n, a + 2, a) = f_{\mathrm{gen}}(n, a + 2, a) = n - a$ for all $n \ge 4, 1 \le a \le n - 3$;
+     - $f_{\mathrm{sc},2}(n, a + 3, a) = f_{\mathrm{sync}}(n, a + 3, a) = f_{\mathrm{gen}}(n, a + 3, a) = n - a$ for all $n \ge 6, 1 \le a \le n - 5$.
+5. **Theorem 5 (Corank-3 Exact Regime and Asymptotic Sandwich)**:
+   - Lifting $8$-, $9$-, and $10$-state binary witnesses via a generic cycle-exit synchronizability theorem:
+     - $f_{\mathrm{sc},2}(n, n - 3, a) = f_{\mathrm{sync}}(n, n - 3, a) = f_{\mathrm{gen}}(n, n - 3, a) = n - a$ whenever $4 \le n - a \le 9$;
+     - $9 \le f_{\mathrm{sc},2}(n, n - 3, a) \le f_{\mathrm{sync}}(n, n - 3, a) \le 10$ for all $n \ge 11$ and $1 \le a \le n - 10$.
+6. **Theorem 6 (Complete Exact Classification for $2 \le n \le 9$)**:
+   - Across all $120$ valid parameter triples $(n, s, a)$ with $2 \le n \le 9$ and $1 \le a < s \le n$ (including all $56$ triples for $n \le 7$ and all $84$ triples for $n \le 8$),
      $$f_{\mathrm{sc},2}(n, s, a) = f_{\mathrm{sync}}(n, s, a) = \min\!\left(n - a,\ \binom{n - s + 2}{2}\right).$$
 
 ## Repository Structure
@@ -39,11 +45,12 @@ Let $\mathcal{A} = (Q, \Sigma, \delta)$ be an $n$-state deterministic finite com
 │       ├── Basic.lean                               # Semiautomata, subset action, Cerny pair criterion
 │       ├── SubspaceBound.lean                       # Theorem 1(i): linear-algebraic subspace bound n - |A|
 │       ├── FranklBound.lean                         # Theorem 1(ii)-(iii): Frankl set pairs & Pin-Frankl bound
-│       ├── HighCorank.lean                          # Theorem 2 upper bounds without synchronizability
+│       ├── HighCorank.lean                          # Coranks 0, 1, 2 general upper bounds without sync
 │       ├── ExtremalFamilies.lean                    # Cerny C_n & Cycle-Latch E_{n,a} families (Theorem 4(i))
 │       ├── FunnelFamily.lean                        # Funnel family F_{n,s,a} (Theorem 4(ii)-(iii))
-│       ├── CorankTwoAndClassification.lean          # Cycle-splicing, Theorems 2, 3, 4, and 5
-│       └── AxiomAudit.lean                          # 16-theorem #guard_msgs in #print axioms audit
+│       ├── CorankTwoAndClassification.lean          # Cycle-splicing, Theorems 2, 3, 4, and n <= 7
+│       ├── CorankThree.lean                         # Corank-3 spliced families & n <= 9 (120-triple) classification
+│       └── AxiomAudit.lean                          # 25-theorem #guard_msgs in #print axioms audit
 ├── scripts/
 │   └── verify_avoid_compress.rs                     # Zero-dependency Rust computational verification suite
 └── .github/workflows/
