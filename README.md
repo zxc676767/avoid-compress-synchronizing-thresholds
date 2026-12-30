@@ -1,6 +1,6 @@
 # Tight Avoid-or-Compress Thresholds in Finite and Synchronizing Automata
 
-This repository contains the `amsart` LaTeX manuscript (`main.tex`), complete **Lean 4 (`v4.37.1`) + Mathlib4 (`v4.37.1`)** formalization (`lean/`, **5,906 lines**, **256 machine-checked theorems**, **62 `#print axioms` audits**, `0 sorry`, `0` custom axioms), and standalone **Rust** computational verification suite (`scripts/verify_avoid_compress.rs`, **748 lines**) resolving **Open Problem 4** of Marek Szykuła (*"Synchronizing Automata: Open Problems"*, *EPTCS* **451** (2026), 33–47; `arXiv:2608.24245`) across all bounded-corank and bounded-gap regimes, together with a complete exact classification across all $120$ parameter triples for $2 \le n \le 9$.
+This repository contains the `amsart` LaTeX manuscript (`main.tex`), complete **Lean 4 (`v4.37.1`) + Mathlib4 (`v4.37.1`)** formalization (`lean/`, **6,728 lines**, **256 machine-checked theorems**, **62 `#print axioms` audits**, `0 sorry`, `0` custom axioms), and standalone **Rust** computational verification suite (`scripts/verify_avoid_compress.rs`, **748 lines**) resolving **Open Problem 4** of Marek Szykuła (*"Synchronizing Automata: Open Problems"*, *EPTCS* **451** (2026), 33–47; `arXiv:2608.24245`) across all bounded-corank and bounded-gap regimes, together with a complete exact classification across all $120$ parameter triples for $2 \le n \le 9$.
 
 ## Mathematical Summary
 
@@ -40,17 +40,17 @@ Let $\mathcal{A} = (Q, \Sigma, \delta)$ be an $n$-state deterministic finite com
 │   ├── lakefile.toml                                # Lake package configuration (Mathlib v4.37.1)
 │   ├── lean-toolchain                               # leanprover/lean4:v4.37.1
 │   ├── lake-manifest.json                           # Locked Mathlib4 dependency manifest
-│   ├── AvoidCompress.lean                           # Root library import
+│   ├── AvoidCompress.lean                           # Root library import (12 lines)
 │   └── AvoidCompress/
-│       ├── Basic.lean                               # Semiautomata, subset action, Cerny pair criterion (231 lines)
-│       ├── SubspaceBound.lean                       # Theorem 1(i): linear-algebraic subspace bound n - |A| (408 lines)
-│       ├── FranklBound.lean                         # Theorem 1(ii)-(iii): Frankl set pairs & Pin-Frankl bound (407 lines)
-│       ├── HighCorank.lean                          # Coranks 0, 1, 2 general upper bounds without sync (565 lines)
-│       ├── ExtremalFamilies.lean                    # Cerny C_n & Cycle-Latch E_{n,a} families (841 lines)
-│       ├── FunnelFamily.lean                        # Funnel family F_{n,s,a} (Theorem 4(ii)-(iii)) (658 lines)
-│       ├── CorankTwoAndClassification.lean          # Cycle-splicing, Theorems 2, 3, 4, and n <= 7 (1,086 lines)
-│       ├── CorankThree.lean                         # Corank-3 spliced families & n <= 9 classification (752 lines)
-│       ├── ExtremalFunctions.lean                   # Exact N-valued tau, rt, fSc2, fSync, fGen functions (629 lines)
+│       ├── Basic.lean                               # Semiautomata, subset action, Cerny pair criterion (262 lines)
+│       ├── SubspaceBound.lean                       # Theorem 1(i): linear-algebraic subspace bound n - |A| (452 lines)
+│       ├── FranklBound.lean                         # Theorem 1(ii)-(iii): Frankl set pairs & Pin-Frankl bound (454 lines)
+│       ├── HighCorank.lean                          # Coranks 0, 1, 2 general upper bounds without sync (652 lines)
+│       ├── ExtremalFamilies.lean                    # Cerny C_n & Cycle-Latch E_{n,a} families (971 lines)
+│       ├── FunnelFamily.lean                        # Funnel family F_{n,s,a} (Theorem 4(ii)-(iii)) (748 lines)
+│       ├── CorankTwoAndClassification.lean          # Cycle-splicing, Theorems 2, 3, 4, and n <= 7 (1,260 lines)
+│       ├── CorankThree.lean                         # Corank-3 spliced families & n <= 9 classification (861 lines)
+│       ├── ExtremalFunctions.lean                   # Exact N-valued tau, rt, fSc2, fSync, fGen functions (739 lines)
 │       └── AxiomAudit.lean                          # 62-declaration #guard_msgs in #print axioms audit (317 lines)
 ├── scripts/
 │   └── verify_avoid_compress.rs                     # Zero-dependency Rust computational verification suite
